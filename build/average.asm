@@ -253,24 +253,35 @@ L4:
 ; label , L1 , - , -
 L1:
 
-; mul , sum , 1.0 , t14
-    ; real arithmetic needs the 8087 and is not produced by this generator
+; div , sum , count , t14
+    mov ax, sum
+    cwd
+    mov bx, count
+    idiv bx
+    mov t14, ax
 
-; div , t14 , count , t15
-    ; real arithmetic needs the 8087 and is not produced by this generator
-
-; copy , t15 , - , mean
-    ; real arithmetic needs the 8087 and is not produced by this generator
+; copy , t14 , - , mean
+    mov ax, t14
+    mov mean, ax
 
 ; copy , 'F' , - , grade
     mov ax, 'F'
     mov grade, ax
 
-; ge , mean , 80.0 , t16
-    ; real arithmetic needs the 8087 and is not produced by this generator
+; ge , mean , 80 , t15
+    mov ax, mean
+    mov bx, 80
+    cmp ax, bx
+    jge yes4
+    mov ax, 0
+    jmp done4
+yes4:
+    mov ax, 1
+done4:
+    mov t15, ax
 
-; iffalse , t16 , L5 , -
-    mov ax, t16
+; iffalse , t15 , L5 , -
+    mov ax, t15
     cmp ax, 0
     je L5
 
@@ -284,11 +295,20 @@ L1:
 ; label , L5 , - , -
 L5:
 
-; ge , mean , 70.0 , t17
-    ; real arithmetic needs the 8087 and is not produced by this generator
+; ge , mean , 70 , t16
+    mov ax, mean
+    mov bx, 70
+    cmp ax, bx
+    jge yes5
+    mov ax, 0
+    jmp done5
+yes5:
+    mov ax, 1
+done5:
+    mov t16, ax
 
-; iffalse , t17 , L7 , -
-    mov ax, t17
+; iffalse , t16 , L7 , -
+    mov ax, t16
     cmp ax, 0
     je L7
 
@@ -302,35 +322,53 @@ L5:
 ; label , L7 , - , -
 L7:
 
-; copy , 1 , - , t18
+; copy , 1 , - , t17
     mov ax, 1
+    mov t17, ax
+
+; ge , mean , 60 , t18
+    mov ax, mean
+    mov bx, 60
+    cmp ax, bx
+    jge yes6
+    mov ax, 0
+    jmp done6
+yes6:
+    mov ax, 1
+done6:
     mov t18, ax
 
-; ge , mean , 60.0 , t19
-    ; real arithmetic needs the 8087 and is not produced by this generator
+; iftrue , t18 , L9 , -
+    mov ax, t18
+    cmp ax, 0
+    jne L9
+
+; ge , mean , 55 , t19
+    mov ax, mean
+    mov bx, 55
+    cmp ax, bx
+    jge yes7
+    mov ax, 0
+    jmp done7
+yes7:
+    mov ax, 1
+done7:
+    mov t19, ax
 
 ; iftrue , t19 , L9 , -
     mov ax, t19
     cmp ax, 0
     jne L9
 
-; ge , mean , 55.0 , t20
-    ; real arithmetic needs the 8087 and is not produced by this generator
-
-; iftrue , t20 , L9 , -
-    mov ax, t20
-    cmp ax, 0
-    jne L9
-
-; copy , 0 , - , t18
+; copy , 0 , - , t17
     mov ax, 0
-    mov t18, ax
+    mov t17, ax
 
 ; label , L9 , - , -
 L9:
 
-; iffalse , t18 , L10 , -
-    mov ax, t18
+; iffalse , t17 , L10 , -
+    mov ax, t17
     cmp ax, 0
     je L10
 
@@ -416,7 +454,9 @@ L6:
 
 ; write , grade , - , -
     mov ax, grade
-    call print_int
+    mov dl, al
+    mov ah, 2
+    int 21h
 
 ; line , - , - , -
     call print_nl
@@ -507,7 +547,6 @@ t16        dw 0
 t17        dw 0
 t18        dw 0
 t19        dw 0
-t20        dw 0
 msg0       db 'lowest = $'
 msg1       db 'highest = $'
 msg2       db 'sum = $'

@@ -32,16 +32,16 @@ jabtak ( k < count ) shuro
     k melado k + 1;
 khatam
 
-real mean melado sum * 1.0 / count;
+int32 mean melado sum / count;
 char grade melado 'F';
 
-agar ( mean >= 80.0 ) shuro
+agar ( mean >= 80 ) shuro
     grade melado 'A';
 khatam wagarna shuro
-    agar ( mean >= 70.0 ) shuro
+    agar ( mean >= 70 ) shuro
         grade melado 'B';
     khatam wagarna shuro
-        agar ( mean >= 60.0 ya mean >= 55.0 ) shuro
+        agar ( mean >= 60 ya mean >= 55 ) shuro
             grade melado 'C';
         khatam
     khatam

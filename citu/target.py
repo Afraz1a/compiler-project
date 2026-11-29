@@ -86,9 +86,11 @@ class Target:
     def type_of(self, x):
         if x in self.types:
             return self.types[x]
+        if is_charlit(x):
+            return "char"
         if is_number(x) and "." in x:
             return "real"
-        return "int"
+        return "int32"
 
     def is_real(self, q):
         op, a, b = q[0], q[1], q[2]
@@ -103,7 +105,7 @@ class Target:
             op, a, b, r = q
             if op == "alloc":
                 self.arrays[r] = int(b)
-                self.types[r] = "real" if a == "real" else "int"
+                self.types[r] = a
                 self.names.append(r)
                 continue
             if op == "write" and is_text(a) and a not in self.texts:
@@ -111,12 +113,12 @@ class Target:
             if op in ["copy", "neg", "load"] or op in arith or \
                     op in compares or op == "not":
                 if r not in self.types:
-                    kind = "int"
-                    if op in ["copy", "neg"] and self.type_of(a) == "real":
-                        kind = "real"
+                    kind = "int32"
+                    if op in ["copy", "neg"]:
+                        kind = self.type_of(a)
+                    if op == "load":
+                        kind = self.types.get(a, "int32")
                     if op in arith and self.is_real(q):
-                        kind = "real"
-                    if op == "load" and self.types.get(a) == "real":
                         kind = "real"
                     self.types[r] = kind
                     self.names.append(r)
@@ -290,6 +292,11 @@ class Target:
         if is_text(a):
             self.say("mov dx, offset msg%d" % self.texts.index(a))
             self.say("call print_str")
+        elif self.type_of(a) == "char":
+            self.value(a, "ax")
+            self.say("mov dl, al")
+            self.say("mov ah, 2")
+            self.say("int 21h")
         else:
             self.value(a, "ax")
             self.say("call print_int")

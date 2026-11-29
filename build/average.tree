@@ -87,26 +87,24 @@ Program
                 Binary + : int32
                     Name k : int32
                     Number 1 : number
-    Declare real mean
-        Binary / : real
-            Binary * : real
-                Name sum : int32
-                RealNumber 1.0 : real
+    Declare int32 mean
+        Binary / : int32
+            Name sum : int32
             Name count : int32
     Declare char grade
         Character F : char
     If
         Binary >= : truth
-            Name mean : real
-            RealNumber 80.0 : real
+            Name mean : int32
+            Number 80 : number
         Block
             Set grade
                 Character A : char
         Block
             If
                 Binary >= : truth
-                    Name mean : real
-                    RealNumber 70.0 : real
+                    Name mean : int32
+                    Number 70 : number
                 Block
                     Set grade
                         Character B : char
@@ -114,11 +112,11 @@ Program
                     If
                         Binary ya : truth
                             Binary >= : truth
-                                Name mean : real
-                                RealNumber 60.0 : real
+                                Name mean : int32
+                                Number 60 : number
                             Binary >= : truth
-                                Name mean : real
-                                RealNumber 55.0 : real
+                                Name mean : int32
+                                Number 55 : number
                         Block
                             Set grade
                                 Character C : char
@@ -133,7 +131,7 @@ Program
         Name sum : int32
     Print
         Text mean =  : text
-        Name mean : real
+        Name mean : int32
     Print
         Text passed =  : text
         Name passed : int32
@@ -143,4 +141,4 @@ Program
         Text grade =  : text
         Name grade : char
 -----------------------------------
-total nodes = 142
+total nodes = 140

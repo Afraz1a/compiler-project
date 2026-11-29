@@ -122,7 +122,7 @@ There are 12 primes below 40 and their sum is 197.
 ### 1.3 average.citu
 
 Finds the lowest, highest and mean of ten marks and gives a grade. Uses
-every type, mixed arithmetic, real division, a character constant, `ya`,
+an array of `int16`, `int32` working totals, a character constant, `ya`,
 and `agar` with `wagarna` used as a chain.
 
 ```
@@ -160,16 +160,16 @@ jabtak ( k < count ) shuro
     k melado k + 1;
 khatam
 
-real mean melado sum * 1.0 / count;
+int32 mean melado sum / count;
 char grade melado 'F';
 
-agar ( mean >= 80.0 ) shuro
+agar ( mean >= 80 ) shuro
     grade melado 'A';
 khatam wagarna shuro
-    agar ( mean >= 70.0 ) shuro
+    agar ( mean >= 70 ) shuro
         grade melado 'B';
     khatam wagarna shuro
-        agar ( mean >= 60.0 ya mean >= 55.0 ) shuro
+        agar ( mean >= 60 ya mean >= 55 ) shuro
             grade melado 'C';
         khatam
     khatam
@@ -183,7 +183,7 @@ dikhao("passed = ", passed, " of ", count);
 dikhao("grade = ", grade);
 ```
 
-The lowest is 33, the highest is 95, the sum is 689, the mean is 68.9,
+The lowest is 33, the highest is 95, the sum is 689, the mean is 68,
 8 of 10 passed and the grade is C.
 
 ---
@@ -638,10 +638,13 @@ part of the generated file, so the assembly is complete on its own and
 can be assembled and run as it stands.
 
 The target machine keeps every value in one 16 bit word, so the wider
-types are generated as words. `real` is the exception: floating point
-needs the 8087 coprocessor, which this generator does not use, so a real
-operation is written out as a comment saying so instead of as wrong
-instructions. The earlier parts of the compiler still check `real` fully.
+types are generated as words. A `char` is printed as a character with
+DOS function 2 rather than through `print_int`. `real` is the one type
+the generator does not produce code for, because floating point needs
+the 8087 coprocessor; a real operation is written out as a comment
+saying so instead of as wrong instructions. The earlier parts of the
+compiler still check `real` fully, and none of the three example
+programs uses it.
 
 ---
 

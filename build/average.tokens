@@ -183,15 +183,13 @@ LINE , COL , TOKEN TYPE , LEXEME
 32 , 18 , NUMBER , 1
 32 , 19 , PUNCTUATOR , ;
 33 , 1 , KEYWORD , khatam
-35 , 1 , TYPE , real
-35 , 6 , IDENTIFIER , mean
-35 , 11 , KEYWORD , melado
-35 , 18 , IDENTIFIER , sum
-35 , 22 , OPERATOR , *
-35 , 24 , REAL_NUMBER , 1.0
-35 , 28 , OPERATOR , /
-35 , 30 , IDENTIFIER , count
-35 , 35 , PUNCTUATOR , ;
+35 , 1 , TYPE , int32
+35 , 7 , IDENTIFIER , mean
+35 , 12 , KEYWORD , melado
+35 , 19 , IDENTIFIER , sum
+35 , 23 , OPERATOR , /
+35 , 25 , IDENTIFIER , count
+35 , 30 , PUNCTUATOR , ;
 36 , 1 , TYPE , char
 36 , 6 , IDENTIFIER , grade
 36 , 12 , KEYWORD , melado
@@ -201,9 +199,9 @@ LINE , COL , TOKEN TYPE , LEXEME
 38 , 6 , PUNCTUATOR , (
 38 , 8 , IDENTIFIER , mean
 38 , 13 , OPERATOR , >=
-38 , 16 , REAL_NUMBER , 80.0
-38 , 21 , PUNCTUATOR , )
-38 , 23 , KEYWORD , shuro
+38 , 16 , NUMBER , 80
+38 , 19 , PUNCTUATOR , )
+38 , 21 , KEYWORD , shuro
 39 , 5 , IDENTIFIER , grade
 39 , 11 , KEYWORD , melado
 39 , 18 , CHARACTER , 'A'
@@ -215,9 +213,9 @@ LINE , COL , TOKEN TYPE , LEXEME
 41 , 10 , PUNCTUATOR , (
 41 , 12 , IDENTIFIER , mean
 41 , 17 , OPERATOR , >=
-41 , 20 , REAL_NUMBER , 70.0
-41 , 25 , PUNCTUATOR , )
-41 , 27 , KEYWORD , shuro
+41 , 20 , NUMBER , 70
+41 , 23 , PUNCTUATOR , )
+41 , 25 , KEYWORD , shuro
 42 , 9 , IDENTIFIER , grade
 42 , 15 , KEYWORD , melado
 42 , 22 , CHARACTER , 'B'
@@ -229,13 +227,13 @@ LINE , COL , TOKEN TYPE , LEXEME
 44 , 14 , PUNCTUATOR , (
 44 , 16 , IDENTIFIER , mean
 44 , 21 , OPERATOR , >=
-44 , 24 , REAL_NUMBER , 60.0
-44 , 29 , KEYWORD , ya
-44 , 32 , IDENTIFIER , mean
-44 , 37 , OPERATOR , >=
-44 , 40 , REAL_NUMBER , 55.0
-44 , 45 , PUNCTUATOR , )
-44 , 47 , KEYWORD , shuro
+44 , 24 , NUMBER , 60
+44 , 27 , KEYWORD , ya
+44 , 30 , IDENTIFIER , mean
+44 , 35 , OPERATOR , >=
+44 , 38 , NUMBER , 55
+44 , 41 , PUNCTUATOR , )
+44 , 43 , KEYWORD , shuro
 45 , 13 , IDENTIFIER , grade
 45 , 19 , KEYWORD , melado
 45 , 26 , CHARACTER , 'C'
@@ -291,4 +289,4 @@ LINE , COL , TOKEN TYPE , LEXEME
 55 , 26 , PUNCTUATOR , ;
 56 , 1 , EOF , end of file
 -----------------------------------
-total tokens = 290
+total tokens = 288
