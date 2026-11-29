@@ -81,6 +81,7 @@ class Target:
         self.names = []
         self.texts = []
         self.out = []
+        self.skipped = []
         self.marks = 0
 
     def type_of(self, x):
@@ -136,19 +137,11 @@ class Target:
 
     def generate(self):
         self.analyse()
-        self.out.append("; target code for the Citu compiler")
-        self.out.append("; one group of instructions for each quadruple")
-        self.out.append("")
         self.out.append("org 100h")
-        self.out.append("")
         self.body()
-        self.out.append("")
-        self.out.append("; printing routines")
         self.out.append("")
         for line in routines:
             self.out.append(line)
-        self.out.append("")
-        self.out.append("; data")
         self.out.append("")
         self.data()
         return self.out
@@ -158,12 +151,10 @@ class Target:
             op, a, b, r = q
             if op == "alloc":
                 continue
-            self.out.append("")
-            self.out.append("; " + " , ".join(q))
             if self.is_real(q):
-                self.out.append("    ; real arithmetic needs the 8087 and"
-                                " is not produced by this generator")
+                self.skipped.append(" , ".join(q))
                 continue
+            self.out.append("")
             getattr(self, "do_" + op)(a, b, r)
 
     def data(self):
@@ -310,7 +301,9 @@ class Target:
 
 
 def generate(code):
-    return Target(code).generate()
+    target = Target(code)
+    lines = target.generate()
+    return lines, target.skipped
 
 
 def write_target(lines, path):

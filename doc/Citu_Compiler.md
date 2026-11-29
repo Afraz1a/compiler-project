@@ -580,20 +580,19 @@ If any part reports an error, no `.tac` file is written.
 
 ### 4.5 name.asm
 
-The target code: plain 8086 assembly for a COM program, so it starts with
-`org 100h` and ends with `int 21h`. It is the only one of the five files
-that is not a table, because assembly is not one thing per line. The
-quadruple being translated is written above its own instructions as a
-comment, so the two files can be read side by side.
+The target code: plain 8086 assembly for a COM program, so it starts
+with `org 100h` and ends with `int 21h`. It is the only one of the five
+files that is not a table, because assembly is not one thing per line.
+There are no comments in it. Each quadruple becomes one group of
+instructions, the groups are separated by a blank line, and they are in
+the same order as the `.tac` file, so the two can be read side by side.
 
 ```
 org 100h
 
-; copy , 8 , - , size
     mov ax, 8
     mov size, ax
 
-; lt , i , size , t1
     mov ax, i
     mov bx, size
     cmp ax, bx
@@ -605,15 +604,16 @@ yes0:
 done0:
     mov t1, ax
 
-; iffalse , t1 , L1 , -
     mov ax, t1
     cmp ax, 0
     je L1
 
-; stop , - , - , -
     mov ah, 4ch
     int 21h
 ```
+
+The four groups above are the quadruples `copy , 8 , - , size`,
+`lt , i , size , t1`, `iffalse , t1 , L1 , -` and `stop`.
 
 The translation is one to one: a quadruple always becomes the same group
 of instructions, and nothing is kept in a register from one quadruple to
@@ -626,25 +626,25 @@ A comparison has no single instruction that gives 0 or 1, so it is done
 with a jump over two `mov` instructions, as above. Each one uses a fresh
 pair of labels, `yes0` and `done0`, then `yes1` and `done1`, and so on.
 
-Every variable and every temporary gets one word in the data segment at
-the end of the file, and an array gets `dw n dup(0)`. An index is doubled
-with `add bx, bx` because a word is two bytes, and the element is reached
+Every variable and every temporary gets one word in the data at the end
+of the file, and an array gets `dw n dup(0)`. An index is doubled with
+`add bx, bx` because a word is two bytes, and the element is reached
 with `mov ax, [a + bx]`.
 
-Printing uses three short routines written at the end of the file:
-`print_int` divides by ten and pushes the digits, `print_str` is DOS
-function 9, and `print_nl` writes carriage return and line feed. They are
-part of the generated file, so the assembly is complete on its own and
-can be assembled and run as it stands.
+Printing uses three short routines written into the file: `print_int`
+divides by ten and pushes the digits, `print_str` is DOS function 9, and
+`print_nl` writes carriage return and line feed. A `char` is printed as
+a character with DOS function 2 instead. Because the routines are part
+of the generated file, the assembly is complete on its own and can be
+assembled and run as it stands.
 
 The target machine keeps every value in one 16 bit word, so the wider
-types are generated as words. A `char` is printed as a character with
-DOS function 2 rather than through `print_int`. `real` is the one type
-the generator does not produce code for, because floating point needs
-the 8087 coprocessor; a real operation is written out as a comment
-saying so instead of as wrong instructions. The earlier parts of the
-compiler still check `real` fully, and none of the three example
-programs uses it.
+types are generated as words. `real` is the one type the generator does
+not produce code for, because floating point needs the 8087
+coprocessor. A real operation is skipped rather than written out
+wrongly, and the compiler lists every quadruple it skipped on the
+screen. The earlier parts of the compiler still check `real` fully, and
+none of the three example programs uses it.
 
 ---
 

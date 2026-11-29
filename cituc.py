@@ -29,10 +29,11 @@ write_symbols(checker, folder + "/" + name + ".symbols")
 
 quads = []
 target = []
+skipped = []
 if not errors:
     quads = generate(tree, checker.table)
     write_code(quads, folder + "/" + name + ".tac")
-    target = generate_target(quads)
+    target, skipped = generate_target(quads)
     write_target(target, folder + "/" + name + ".asm")
 
 print("input file :", filename)
@@ -40,6 +41,11 @@ print("tokens :", len(tokens))
 print("symbols :", len(checker.table))
 print("instructions :", len(quads))
 print("target lines :", len(target))
+if skipped:
+    print("not generated :", len(skipped),
+          "real operations need the 8087")
+    for line in skipped:
+        print("  ", line)
 
 if errors:
     print("errors :", len(errors))
