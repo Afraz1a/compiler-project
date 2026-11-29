@@ -11,14 +11,15 @@ written in Python and is run like this:
 python cituc.py examples/search.citu
 ```
 
-It has four parts, and each part writes one file into the build folder.
+It has five parts, and each part writes one file into the build folder.
 
 | File | Part | Writes |
 |---|---|---|
 | `citu/lexer.py` | lexical analysis | `name.tokens` |
 | `citu/parser.py` | syntax analysis | `name.tree` |
 | `citu/semantic.py` | semantic analysis | `name.symbols` |
-| `citu/codegen.py` | code generation | `name.tac` |
+| `citu/codegen.py` | intermediate code | `name.tac` |
+| `citu/target.py` | target code | `name.asm` |
 
 The keywords are:
 
@@ -396,6 +397,7 @@ the table would make, with one token of lookahead and no backtracking.
 | scope stack | `semantic.py` | list of dictionaries |
 | symbol table | `semantic.py` | list of symbols |
 | quadruple list | `codegen.py` | list of four strings each |
+| target lines | `target.py` | list of assembly lines |
 | error list | `cituc.py` | list of four values each |
 
 **Token.** One object per token, holding the token name, the exact text,
@@ -473,8 +475,8 @@ code generation.
 
 ## 4. Intermediate File Format
 
-Every part writes one file into the build folder. All four are plain
-text with the same shape: a heading line with the column names, a line of
+Every part writes one file into the build folder. The first four are
+plain text with the same shape: a heading line with the column names, a line of
 dashes, the rows, another line of dashes, and a total. The fields are
 separated by a space, a comma and a space.
 
@@ -483,7 +485,8 @@ separated by a space, a comma and a space.
 | lexical analysis | `name.tokens` | one line per token |
 | syntax analysis | `name.tree` | the tree, indented |
 | semantic analysis | `name.symbols` | one line per symbol |
-| code generation | `name.tac` | one line per quadruple |
+| intermediate code | `name.tac` | one line per quadruple |
+| target code | `name.asm` | assembly, grouped by quadruple |
 
 ### 4.1 name.tokens
 
@@ -575,6 +578,66 @@ the `agar` to `L2`.
 
 If any part reports an error, no `.tac` file is written.
 
+### 4.5 name.asm
+
+The target code. It is 386 assembly in MASM form, and unlike the other
+four files it is not a table, because assembly is not one thing per line.
+The quadruple being translated is written above its own instructions as a
+comment, so the two files can be read side by side.
+
+```
+.DATA
+    size       DD 0
+    a          DD 8 DUP(0)
+    t1         DD 0
+    msg0       DB "no zero in the array", '$'
+    itemp      DD 0
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+; copy , 8 , - , size
+    MOV EAX, 8
+    MOV DWORD PTR [size], EAX
+
+; lt , i , size , t1
+    MOV EAX, DWORD PTR [i]
+    MOV EBX, DWORD PTR [size]
+    CMP EAX, EBX
+    SETL AL
+    MOVZX EAX, AL
+    MOV DWORD PTR [t1], EAX
+
+; iffalse , t1 , L1 , -
+    MOV EAX, DWORD PTR [t1]
+    CMP EAX, 0
+    JE L1
+```
+
+The translation is one to one: every quadruple becomes the same short
+group of instructions every time, with no attempt to keep values in
+registers between quadruples. `EAX` holds the left operand, `EBX` the
+right, and the answer is written straight back to memory.
+
+Each variable gets one slot in the data segment, sized by its type:
+`DB` for `char`, `DW` for the 16 bit types, `DD` for the 32 bit types and
+`DQ` for `real`. Every temporary gets a slot too. Narrow values are
+widened on the way into a register with `MOVSX` when the type is signed
+and `MOVZX` when it is unsigned, which is also what decides between
+`SETL` and `SETB` on a comparison, and between `IDIV` and `DIV`.
+
+`real` arithmetic goes to the 8087 instead: `FLD` to push, `FADDP` and
+friends to work, `FSTP` to store. A whole number meeting a `real` is
+pushed with `FILD`, which converts it, so `sum * 1.0` needs no cast.
+A `real` comparison uses `FCOMPP`, `FSTSW AX` and `SAHF` to move the
+result into the normal flags, after which the usual `SETcc` works.
+
+Printing is left to four routines named at the top of the file with
+`EXTRN`: `print_int`, `print_real`, `print_str` and `print_nl`. They are
+a small library and are not produced by the compiler.
+
 ---
 
 ## 5. Git Repository
@@ -592,6 +655,7 @@ compiler-project/
     citu/parser.py
     citu/semantic.py
     citu/codegen.py
+    citu/target.py
     examples/search.citu
     examples/primes.citu
     examples/average.citu

@@ -5,6 +5,7 @@ from citu.lexer import scan, write_tokens
 from citu.parser import parse, write_tree
 from citu.semantic import check, write_symbols
 from citu.codegen import generate, write_code
+from citu.target import generate as generate_target, write_target
 
 filename = "examples/search.citu"
 if len(sys.argv) > 1:
@@ -27,14 +28,18 @@ write_tree(tree, folder + "/" + name + ".tree")
 write_symbols(checker, folder + "/" + name + ".symbols")
 
 quads = []
+target = []
 if not errors:
     quads = generate(tree, checker.table)
     write_code(quads, folder + "/" + name + ".tac")
+    target = generate_target(quads)
+    write_target(target, folder + "/" + name + ".asm")
 
 print("input file :", filename)
 print("tokens :", len(tokens))
 print("symbols :", len(checker.table))
 print("instructions :", len(quads))
+print("target lines :", len(target))
 
 if errors:
     print("errors :", len(errors))
