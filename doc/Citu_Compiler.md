@@ -580,63 +580,68 @@ If any part reports an error, no `.tac` file is written.
 
 ### 4.5 name.asm
 
-The target code. It is 386 assembly in MASM form, and unlike the other
-four files it is not a table, because assembly is not one thing per line.
-The quadruple being translated is written above its own instructions as a
+The target code: plain 8086 assembly for a COM program, so it starts with
+`org 100h` and ends with `int 21h`. It is the only one of the five files
+that is not a table, because assembly is not one thing per line. The
+quadruple being translated is written above its own instructions as a
 comment, so the two files can be read side by side.
 
 ```
-.DATA
-    size       DD 0
-    a          DD 8 DUP(0)
-    t1         DD 0
-    msg0       DB "no zero in the array", '$'
-    itemp      DD 0
-
-.CODE
-MAIN PROC
-    MOV AX, @DATA
-    MOV DS, AX
+org 100h
 
 ; copy , 8 , - , size
-    MOV EAX, 8
-    MOV DWORD PTR [size], EAX
+    mov ax, 8
+    mov size, ax
 
 ; lt , i , size , t1
-    MOV EAX, DWORD PTR [i]
-    MOV EBX, DWORD PTR [size]
-    CMP EAX, EBX
-    SETL AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t1], EAX
+    mov ax, i
+    mov bx, size
+    cmp ax, bx
+    jl yes0
+    mov ax, 0
+    jmp done0
+yes0:
+    mov ax, 1
+done0:
+    mov t1, ax
 
 ; iffalse , t1 , L1 , -
-    MOV EAX, DWORD PTR [t1]
-    CMP EAX, 0
-    JE L1
+    mov ax, t1
+    cmp ax, 0
+    je L1
+
+; stop , - , - , -
+    mov ah, 4ch
+    int 21h
 ```
 
-The translation is one to one: every quadruple becomes the same short
-group of instructions every time, with no attempt to keep values in
-registers between quadruples. `EAX` holds the left operand, `EBX` the
-right, and the answer is written straight back to memory.
+The translation is one to one: a quadruple always becomes the same group
+of instructions, and nothing is kept in a register from one quadruple to
+the next. `ax` holds the left operand, `bx` the right, and the answer
+goes straight back to memory. Only basic instructions are used: `mov`,
+`add`, `sub`, `imul`, `idiv`, `neg`, `cmp`, `jmp` and the conditional
+jumps.
 
-Each variable gets one slot in the data segment, sized by its type:
-`DB` for `char`, `DW` for the 16 bit types, `DD` for the 32 bit types and
-`DQ` for `real`. Every temporary gets a slot too. Narrow values are
-widened on the way into a register with `MOVSX` when the type is signed
-and `MOVZX` when it is unsigned, which is also what decides between
-`SETL` and `SETB` on a comparison, and between `IDIV` and `DIV`.
+A comparison has no single instruction that gives 0 or 1, so it is done
+with a jump over two `mov` instructions, as above. Each one uses a fresh
+pair of labels, `yes0` and `done0`, then `yes1` and `done1`, and so on.
 
-`real` arithmetic goes to the 8087 instead: `FLD` to push, `FADDP` and
-friends to work, `FSTP` to store. A whole number meeting a `real` is
-pushed with `FILD`, which converts it, so `sum * 1.0` needs no cast.
-A `real` comparison uses `FCOMPP`, `FSTSW AX` and `SAHF` to move the
-result into the normal flags, after which the usual `SETcc` works.
+Every variable and every temporary gets one word in the data segment at
+the end of the file, and an array gets `dw n dup(0)`. An index is doubled
+with `add bx, bx` because a word is two bytes, and the element is reached
+with `mov ax, [a + bx]`.
 
-Printing is left to four routines named at the top of the file with
-`EXTRN`: `print_int`, `print_real`, `print_str` and `print_nl`. They are
-a small library and are not produced by the compiler.
+Printing uses three short routines written at the end of the file:
+`print_int` divides by ten and pushes the digits, `print_str` is DOS
+function 9, and `print_nl` writes carriage return and line feed. They are
+part of the generated file, so the assembly is complete on its own and
+can be assembled and run as it stands.
+
+The target machine keeps every value in one 16 bit word, so the wider
+types are generated as words. `real` is the exception: floating point
+needs the 8087 coprocessor, which this generator does not use, so a real
+operation is written out as a comment saying so instead of as wrong
+instructions. The earlier parts of the compiler still check `real` fully.
 
 ---
 

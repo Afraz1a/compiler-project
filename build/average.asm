@@ -1,405 +1,342 @@
 ; target code for the Citu compiler
-; one group of instructions per quadruple
+; one group of instructions for each quadruple
 
-.386
-.MODEL SMALL
-.STACK 100h
+org 100h
 
-EXTRN print_int:PROC
-EXTRN print_real:PROC
-EXTRN print_str:PROC
-EXTRN print_nl:PROC
-
-.DATA
-    count      DD 0
-    marks      DW 10 DUP(0)
-    lowest     DW 0
-    highest    DW 0
-    sum        DD 0
-    passed     DD 0
-    k          DD 0
-    mean       DQ 0.0
-    grade      DB 0
-    t0         DD 0
-    t1         DD 0
-    t2         DW 0
-    t3         DD 0
-    t4         DW 0
-    t5         DW 0
-    t6         DD 0
-    t7         DW 0
-    t8         DW 0
-    t9         DD 0
-    t10        DW 0
-    t11        DD 0
-    t12        DD 0
-    t13        DD 0
-    t14        DQ 0.0
-    t15        DQ 0.0
-    t16        DD 0
-    t17        DD 0
-    t18        DD 0
-    t19        DD 0
-    t20        DD 0
-    c0         DQ 1.0
-    c1         DQ 80.0
-    c2         DQ 70.0
-    c3         DQ 60.0
-    c4         DQ 55.0
-    msg0       DB "lowest = ", '$'
-    msg1       DB "highest = ", '$'
-    msg2       DB "sum = ", '$'
-    msg3       DB "mean = ", '$'
-    msg4       DB "passed = ", '$'
-    msg5       DB " of ", '$'
-    msg6       DB "grade = ", '$'
-    itemp      DD 0
-
-.CODE
-MAIN PROC
-    MOV AX, @DATA
-    MOV DS, AX
 
 ; copy , 10 , - , count
-    MOV EAX, 10
-    MOV DWORD PTR [count], EAX
+    mov ax, 10
+    mov count, ax
 
 ; store , 0 , 72 , marks
-    MOV EBX, 0
-    MOV EAX, 72
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 0
+    add bx, bx
+    mov ax, 72
+    mov [marks + bx], ax
 
 ; store , 1 , 48 , marks
-    MOV EBX, 1
-    MOV EAX, 48
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 1
+    add bx, bx
+    mov ax, 48
+    mov [marks + bx], ax
 
 ; store , 2 , 91 , marks
-    MOV EBX, 2
-    MOV EAX, 91
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 2
+    add bx, bx
+    mov ax, 91
+    mov [marks + bx], ax
 
 ; store , 3 , 65 , marks
-    MOV EBX, 3
-    MOV EAX, 65
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 3
+    add bx, bx
+    mov ax, 65
+    mov [marks + bx], ax
 
 ; store , 4 , 33 , marks
-    MOV EBX, 4
-    MOV EAX, 33
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 4
+    add bx, bx
+    mov ax, 33
+    mov [marks + bx], ax
 
 ; store , 5 , 88 , marks
-    MOV EBX, 5
-    MOV EAX, 88
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 5
+    add bx, bx
+    mov ax, 88
+    mov [marks + bx], ax
 
 ; store , 6 , 57 , marks
-    MOV EBX, 6
-    MOV EAX, 57
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 6
+    add bx, bx
+    mov ax, 57
+    mov [marks + bx], ax
 
 ; store , 7 , 79 , marks
-    MOV EBX, 7
-    MOV EAX, 79
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 7
+    add bx, bx
+    mov ax, 79
+    mov [marks + bx], ax
 
 ; store , 8 , 95 , marks
-    MOV EBX, 8
-    MOV EAX, 95
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 8
+    add bx, bx
+    mov ax, 95
+    mov [marks + bx], ax
 
 ; store , 9 , 61 , marks
-    MOV EBX, 9
-    MOV EAX, 61
-    MOV WORD PTR [marks + EBX*2], AX
+    mov bx, 9
+    add bx, bx
+    mov ax, 61
+    mov [marks + bx], ax
 
 ; copy , 32767 , - , lowest
-    MOV EAX, 32767
-    MOV WORD PTR [lowest], AX
+    mov ax, 32767
+    mov lowest, ax
 
 ; neg , 32768 , - , t0
-    MOV EAX, 32768
-    NEG EAX
-    MOV DWORD PTR [t0], EAX
+    mov ax, 32768
+    neg ax
+    mov t0, ax
 
 ; copy , t0 , - , highest
-    MOV EAX, DWORD PTR [t0]
-    MOV WORD PTR [highest], AX
+    mov ax, t0
+    mov highest, ax
 
 ; copy , 0 , - , sum
-    MOV EAX, 0
-    MOV DWORD PTR [sum], EAX
+    mov ax, 0
+    mov sum, ax
 
 ; copy , 0 , - , passed
-    MOV EAX, 0
-    MOV DWORD PTR [passed], EAX
+    mov ax, 0
+    mov passed, ax
 
 ; copy , 0 , - , k
-    MOV EAX, 0
-    MOV DWORD PTR [k], EAX
+    mov ax, 0
+    mov k, ax
 
 ; label , L0 , - , -
 L0:
 
 ; lt , k , count , t1
-    MOV EAX, DWORD PTR [k]
-    MOV EBX, DWORD PTR [count]
-    CMP EAX, EBX
-    SETL AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t1], EAX
+    mov ax, k
+    mov bx, count
+    cmp ax, bx
+    jl yes0
+    mov ax, 0
+    jmp done0
+yes0:
+    mov ax, 1
+done0:
+    mov t1, ax
 
 ; iffalse , t1 , L1 , -
-    MOV EAX, DWORD PTR [t1]
-    CMP EAX, 0
-    JE L1
+    mov ax, t1
+    cmp ax, 0
+    je L1
 
 ; load , marks , k , t2
-    MOV EBX, DWORD PTR [k]
-    MOVSX EAX, WORD PTR [marks + EBX*2]
-    MOV WORD PTR [t2], AX
+    mov bx, k
+    add bx, bx
+    mov ax, [marks + bx]
+    mov t2, ax
 
 ; lt , t2 , lowest , t3
-    MOVSX EAX, WORD PTR [t2]
-    MOVSX EBX, WORD PTR [lowest]
-    CMP EAX, EBX
-    SETL AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t3], EAX
+    mov ax, t2
+    mov bx, lowest
+    cmp ax, bx
+    jl yes1
+    mov ax, 0
+    jmp done1
+yes1:
+    mov ax, 1
+done1:
+    mov t3, ax
 
 ; iffalse , t3 , L2 , -
-    MOV EAX, DWORD PTR [t3]
-    CMP EAX, 0
-    JE L2
+    mov ax, t3
+    cmp ax, 0
+    je L2
 
 ; load , marks , k , t4
-    MOV EBX, DWORD PTR [k]
-    MOVSX EAX, WORD PTR [marks + EBX*2]
-    MOV WORD PTR [t4], AX
+    mov bx, k
+    add bx, bx
+    mov ax, [marks + bx]
+    mov t4, ax
 
 ; copy , t4 , - , lowest
-    MOVSX EAX, WORD PTR [t4]
-    MOV WORD PTR [lowest], AX
+    mov ax, t4
+    mov lowest, ax
 
 ; label , L2 , - , -
 L2:
 
 ; load , marks , k , t5
-    MOV EBX, DWORD PTR [k]
-    MOVSX EAX, WORD PTR [marks + EBX*2]
-    MOV WORD PTR [t5], AX
+    mov bx, k
+    add bx, bx
+    mov ax, [marks + bx]
+    mov t5, ax
 
 ; gt , t5 , highest , t6
-    MOVSX EAX, WORD PTR [t5]
-    MOVSX EBX, WORD PTR [highest]
-    CMP EAX, EBX
-    SETG AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t6], EAX
+    mov ax, t5
+    mov bx, highest
+    cmp ax, bx
+    jg yes2
+    mov ax, 0
+    jmp done2
+yes2:
+    mov ax, 1
+done2:
+    mov t6, ax
 
 ; iffalse , t6 , L3 , -
-    MOV EAX, DWORD PTR [t6]
-    CMP EAX, 0
-    JE L3
+    mov ax, t6
+    cmp ax, 0
+    je L3
 
 ; load , marks , k , t7
-    MOV EBX, DWORD PTR [k]
-    MOVSX EAX, WORD PTR [marks + EBX*2]
-    MOV WORD PTR [t7], AX
+    mov bx, k
+    add bx, bx
+    mov ax, [marks + bx]
+    mov t7, ax
 
 ; copy , t7 , - , highest
-    MOVSX EAX, WORD PTR [t7]
-    MOV WORD PTR [highest], AX
+    mov ax, t7
+    mov highest, ax
 
 ; label , L3 , - , -
 L3:
 
 ; load , marks , k , t8
-    MOV EBX, DWORD PTR [k]
-    MOVSX EAX, WORD PTR [marks + EBX*2]
-    MOV WORD PTR [t8], AX
+    mov bx, k
+    add bx, bx
+    mov ax, [marks + bx]
+    mov t8, ax
 
 ; add , sum , t8 , t9
-    MOV EAX, DWORD PTR [sum]
-    MOVSX EBX, WORD PTR [t8]
-    ADD EAX, EBX
-    MOV DWORD PTR [t9], EAX
+    mov ax, sum
+    mov bx, t8
+    add ax, bx
+    mov t9, ax
 
 ; copy , t9 , - , sum
-    MOV EAX, DWORD PTR [t9]
-    MOV DWORD PTR [sum], EAX
+    mov ax, t9
+    mov sum, ax
 
 ; load , marks , k , t10
-    MOV EBX, DWORD PTR [k]
-    MOVSX EAX, WORD PTR [marks + EBX*2]
-    MOV WORD PTR [t10], AX
+    mov bx, k
+    add bx, bx
+    mov ax, [marks + bx]
+    mov t10, ax
 
 ; ge , t10 , 50 , t11
-    MOVSX EAX, WORD PTR [t10]
-    MOV EBX, 50
-    CMP EAX, EBX
-    SETGE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t11], EAX
+    mov ax, t10
+    mov bx, 50
+    cmp ax, bx
+    jge yes3
+    mov ax, 0
+    jmp done3
+yes3:
+    mov ax, 1
+done3:
+    mov t11, ax
 
 ; iffalse , t11 , L4 , -
-    MOV EAX, DWORD PTR [t11]
-    CMP EAX, 0
-    JE L4
+    mov ax, t11
+    cmp ax, 0
+    je L4
 
 ; add , passed , 1 , t12
-    MOV EAX, DWORD PTR [passed]
-    MOV EBX, 1
-    ADD EAX, EBX
-    MOV DWORD PTR [t12], EAX
+    mov ax, passed
+    mov bx, 1
+    add ax, bx
+    mov t12, ax
 
 ; copy , t12 , - , passed
-    MOV EAX, DWORD PTR [t12]
-    MOV DWORD PTR [passed], EAX
+    mov ax, t12
+    mov passed, ax
 
 ; label , L4 , - , -
 L4:
 
 ; add , k , 1 , t13
-    MOV EAX, DWORD PTR [k]
-    MOV EBX, 1
-    ADD EAX, EBX
-    MOV DWORD PTR [t13], EAX
+    mov ax, k
+    mov bx, 1
+    add ax, bx
+    mov t13, ax
 
 ; copy , t13 , - , k
-    MOV EAX, DWORD PTR [t13]
-    MOV DWORD PTR [k], EAX
+    mov ax, t13
+    mov k, ax
 
 ; goto , L0 , - , -
-    JMP L0
+    jmp L0
 
 ; label , L1 , - , -
 L1:
 
 ; mul , sum , 1.0 , t14
-    MOV EAX, DWORD PTR [sum]
-    MOV DWORD PTR [itemp], EAX
-    FILD DWORD PTR [itemp]
-    FLD QWORD PTR [c0]
-    FMULP ST(1), ST
-    FSTP QWORD PTR [t14]
+    ; real arithmetic needs the 8087 and is not produced by this generator
 
 ; div , t14 , count , t15
-    FLD QWORD PTR [t14]
-    MOV EAX, DWORD PTR [count]
-    MOV DWORD PTR [itemp], EAX
-    FILD DWORD PTR [itemp]
-    FDIVP ST(1), ST
-    FSTP QWORD PTR [t15]
+    ; real arithmetic needs the 8087 and is not produced by this generator
 
 ; copy , t15 , - , mean
-    FLD QWORD PTR [t15]
-    FSTP QWORD PTR [mean]
+    ; real arithmetic needs the 8087 and is not produced by this generator
 
 ; copy , 'F' , - , grade
-    MOV EAX, 'F'
-    MOV BYTE PTR [grade], AL
+    mov ax, 'F'
+    mov grade, ax
 
 ; ge , mean , 80.0 , t16
-    FLD QWORD PTR [c1]
-    FLD QWORD PTR [mean]
-    FCOMPP
-    FSTSW AX
-    SAHF
-    SETAE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t16], EAX
+    ; real arithmetic needs the 8087 and is not produced by this generator
 
 ; iffalse , t16 , L5 , -
-    MOV EAX, DWORD PTR [t16]
-    CMP EAX, 0
-    JE L5
+    mov ax, t16
+    cmp ax, 0
+    je L5
 
 ; copy , 'A' , - , grade
-    MOV EAX, 'A'
-    MOV BYTE PTR [grade], AL
+    mov ax, 'A'
+    mov grade, ax
 
 ; goto , L6 , - , -
-    JMP L6
+    jmp L6
 
 ; label , L5 , - , -
 L5:
 
 ; ge , mean , 70.0 , t17
-    FLD QWORD PTR [c2]
-    FLD QWORD PTR [mean]
-    FCOMPP
-    FSTSW AX
-    SAHF
-    SETAE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t17], EAX
+    ; real arithmetic needs the 8087 and is not produced by this generator
 
 ; iffalse , t17 , L7 , -
-    MOV EAX, DWORD PTR [t17]
-    CMP EAX, 0
-    JE L7
+    mov ax, t17
+    cmp ax, 0
+    je L7
 
 ; copy , 'B' , - , grade
-    MOV EAX, 'B'
-    MOV BYTE PTR [grade], AL
+    mov ax, 'B'
+    mov grade, ax
 
 ; goto , L8 , - , -
-    JMP L8
+    jmp L8
 
 ; label , L7 , - , -
 L7:
 
 ; copy , 1 , - , t18
-    MOV EAX, 1
-    MOV DWORD PTR [t18], EAX
+    mov ax, 1
+    mov t18, ax
 
 ; ge , mean , 60.0 , t19
-    FLD QWORD PTR [c3]
-    FLD QWORD PTR [mean]
-    FCOMPP
-    FSTSW AX
-    SAHF
-    SETAE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t19], EAX
+    ; real arithmetic needs the 8087 and is not produced by this generator
 
 ; iftrue , t19 , L9 , -
-    MOV EAX, DWORD PTR [t19]
-    CMP EAX, 0
-    JNE L9
+    mov ax, t19
+    cmp ax, 0
+    jne L9
 
 ; ge , mean , 55.0 , t20
-    FLD QWORD PTR [c4]
-    FLD QWORD PTR [mean]
-    FCOMPP
-    FSTSW AX
-    SAHF
-    SETAE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t20], EAX
+    ; real arithmetic needs the 8087 and is not produced by this generator
 
 ; iftrue , t20 , L9 , -
-    MOV EAX, DWORD PTR [t20]
-    CMP EAX, 0
-    JNE L9
+    mov ax, t20
+    cmp ax, 0
+    jne L9
 
 ; copy , 0 , - , t18
-    MOV EAX, 0
-    MOV DWORD PTR [t18], EAX
+    mov ax, 0
+    mov t18, ax
 
 ; label , L9 , - , -
 L9:
 
 ; iffalse , t18 , L10 , -
-    MOV EAX, DWORD PTR [t18]
-    CMP EAX, 0
-    JE L10
+    mov ax, t18
+    cmp ax, 0
+    je L10
 
 ; copy , 'C' , - , grade
-    MOV EAX, 'C'
-    MOV BYTE PTR [grade], AL
+    mov ax, 'C'
+    mov grade, ax
 
 ; label , L10 , - , -
 L10:
@@ -411,81 +348,170 @@ L8:
 L6:
 
 ; write , "lowest = " , - , -
-    MOV EDX, OFFSET msg0
-    CALL print_str
+    mov dx, offset msg0
+    call print_str
 
 ; write , lowest , - , -
-    MOVSX EAX, WORD PTR [lowest]
-    CALL print_int
+    mov ax, lowest
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; write , "highest = " , - , -
-    MOV EDX, OFFSET msg1
-    CALL print_str
+    mov dx, offset msg1
+    call print_str
 
 ; write , highest , - , -
-    MOVSX EAX, WORD PTR [highest]
-    CALL print_int
+    mov ax, highest
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; write , "sum = " , - , -
-    MOV EDX, OFFSET msg2
-    CALL print_str
+    mov dx, offset msg2
+    call print_str
 
 ; write , sum , - , -
-    MOV EAX, DWORD PTR [sum]
-    CALL print_int
+    mov ax, sum
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; write , "mean = " , - , -
-    MOV EDX, OFFSET msg3
-    CALL print_str
+    mov dx, offset msg3
+    call print_str
 
 ; write , mean , - , -
-    FLD QWORD PTR [mean]
-    CALL print_real
+    mov ax, mean
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; write , "passed = " , - , -
-    MOV EDX, OFFSET msg4
-    CALL print_str
+    mov dx, offset msg4
+    call print_str
 
 ; write , passed , - , -
-    MOV EAX, DWORD PTR [passed]
-    CALL print_int
+    mov ax, passed
+    call print_int
 
 ; write , " of " , - , -
-    MOV EDX, OFFSET msg5
-    CALL print_str
+    mov dx, offset msg5
+    call print_str
 
 ; write , count , - , -
-    MOV EAX, DWORD PTR [count]
-    CALL print_int
+    mov ax, count
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; write , "grade = " , - , -
-    MOV EDX, OFFSET msg6
-    CALL print_str
+    mov dx, offset msg6
+    call print_str
 
 ; write , grade , - , -
-    MOVSX EAX, BYTE PTR [grade]
-    CALL print_int
+    mov ax, grade
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; stop , - , - , -
-    MOV AH, 4Ch
-    INT 21h
-MAIN ENDP
-END MAIN
+    mov ah, 4ch
+    int 21h
+
+; printing routines
+
+print_int proc
+    push bx
+    push cx
+    push dx
+    mov cx, 0
+    mov bx, 10
+    cmp ax, 0
+    jge pi_digits
+    push ax
+    mov dl, '-'
+    mov ah, 2
+    int 21h
+    pop ax
+    neg ax
+pi_digits:
+    mov dx, 0
+    div bx
+    push dx
+    inc cx
+    cmp ax, 0
+    jne pi_digits
+pi_write:
+    pop dx
+    add dl, '0'
+    mov ah, 2
+    int 21h
+    loop pi_write
+    pop dx
+    pop cx
+    pop bx
+    ret
+print_int endp
+
+print_str proc
+    mov ah, 9
+    int 21h
+    ret
+print_str endp
+
+print_nl proc
+    mov dl, 13
+    mov ah, 2
+    int 21h
+    mov dl, 10
+    mov ah, 2
+    int 21h
+    ret
+print_nl endp
+
+; data
+
+count      dw 0
+marks      dw 10 dup(0)
+lowest     dw 0
+highest    dw 0
+sum        dw 0
+passed     dw 0
+k          dw 0
+mean       dw 0
+grade      dw 0
+t0         dw 0
+t1         dw 0
+t2         dw 0
+t3         dw 0
+t4         dw 0
+t5         dw 0
+t6         dw 0
+t7         dw 0
+t8         dw 0
+t9         dw 0
+t10        dw 0
+t11        dw 0
+t12        dw 0
+t13        dw 0
+t14        dw 0
+t15        dw 0
+t16        dw 0
+t17        dw 0
+t18        dw 0
+t19        dw 0
+t20        dw 0
+msg0       db 'lowest = $'
+msg1       db 'highest = $'
+msg2       db 'sum = $'
+msg3       db 'mean = $'
+msg4       db 'passed = $'
+msg5       db ' of $'
+msg6       db 'grade = $'

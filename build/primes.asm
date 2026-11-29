@@ -1,286 +1,347 @@
 ; target code for the Citu compiler
-; one group of instructions per quadruple
+; one group of instructions for each quadruple
 
-.386
-.MODEL SMALL
-.STACK 100h
+org 100h
 
-EXTRN print_int:PROC
-EXTRN print_real:PROC
-EXTRN print_str:PROC
-EXTRN print_nl:PROC
-
-.DATA
-    limit      DW 0
-    n          DW 0
-    count      DW 0
-    total      DD 0
-    d          DW 0
-    prime      DW 0
-    t0         DD 0
-    t1         DD 0
-    t2         DD 0
-    t3         DD 0
-    t4         DD 0
-    t5         DD 0
-    t6         DD 0
-    t7         DD 0
-    t9         DD 0
-    t8         DD 0
-    t10        DD 0
-    t11        DD 0
-    t12        DD 0
-    msg0       DB " is prime", '$'
-    msg1       DB "primes below ", '$'
-    msg2       DB " = ", '$'
-    msg3       DB "their sum = ", '$'
-    itemp      DD 0
-
-.CODE
-MAIN PROC
-    MOV AX, @DATA
-    MOV DS, AX
 
 ; copy , 40 , - , limit
-    MOV EAX, 40
-    MOV WORD PTR [limit], AX
+    mov ax, 40
+    mov limit, ax
 
 ; copy , 2 , - , n
-    MOV EAX, 2
-    MOV WORD PTR [n], AX
+    mov ax, 2
+    mov n, ax
 
 ; copy , 0 , - , count
-    MOV EAX, 0
-    MOV WORD PTR [count], AX
+    mov ax, 0
+    mov count, ax
 
 ; copy , 0 , - , total
-    MOV EAX, 0
-    MOV DWORD PTR [total], EAX
+    mov ax, 0
+    mov total, ax
 
 ; label , L0 , - , -
 L0:
 
 ; lt , n , limit , t0
-    MOVZX EAX, WORD PTR [n]
-    MOVZX EBX, WORD PTR [limit]
-    CMP EAX, EBX
-    SETB AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t0], EAX
+    mov ax, n
+    mov bx, limit
+    cmp ax, bx
+    jl yes0
+    mov ax, 0
+    jmp done0
+yes0:
+    mov ax, 1
+done0:
+    mov t0, ax
 
 ; iffalse , t0 , L1 , -
-    MOV EAX, DWORD PTR [t0]
-    CMP EAX, 0
-    JE L1
+    mov ax, t0
+    cmp ax, 0
+    je L1
 
 ; copy , 2 , - , d
-    MOV EAX, 2
-    MOV WORD PTR [d], AX
+    mov ax, 2
+    mov d, ax
 
 ; copy , 1 , - , prime
-    MOV EAX, 1
-    MOV WORD PTR [prime], AX
+    mov ax, 1
+    mov prime, ax
 
 ; label , L2 , - , -
 L2:
 
 ; mul , d , d , t1
-    MOVZX EAX, WORD PTR [d]
-    MOVZX EBX, WORD PTR [d]
-    IMUL EAX, EBX
-    MOV DWORD PTR [t1], EAX
+    mov ax, d
+    mov bx, d
+    imul bx
+    mov t1, ax
 
 ; le , t1 , n , t2
-    MOV EAX, DWORD PTR [t1]
-    MOVZX EBX, WORD PTR [n]
-    CMP EAX, EBX
-    SETBE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t2], EAX
+    mov ax, t1
+    mov bx, n
+    cmp ax, bx
+    jle yes1
+    mov ax, 0
+    jmp done1
+yes1:
+    mov ax, 1
+done1:
+    mov t2, ax
 
 ; iffalse , t2 , L3 , -
-    MOV EAX, DWORD PTR [t2]
-    CMP EAX, 0
-    JE L3
+    mov ax, t2
+    cmp ax, 0
+    je L3
 
 ; mod , n , d , t3
-    MOVZX EAX, WORD PTR [n]
-    MOVZX EBX, WORD PTR [d]
-    XOR EDX, EDX
-    DIV EBX
-    MOV EAX, EDX
-    MOV DWORD PTR [t3], EAX
+    mov ax, n
+    cwd
+    mov bx, d
+    idiv bx
+    mov t3, dx
 
 ; eq , t3 , 0 , t4
-    MOV EAX, DWORD PTR [t3]
-    MOV EBX, 0
-    CMP EAX, EBX
-    SETE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t4], EAX
+    mov ax, t3
+    mov bx, 0
+    cmp ax, bx
+    je yes2
+    mov ax, 0
+    jmp done2
+yes2:
+    mov ax, 1
+done2:
+    mov t4, ax
 
 ; iffalse , t4 , L4 , -
-    MOV EAX, DWORD PTR [t4]
-    CMP EAX, 0
-    JE L4
+    mov ax, t4
+    cmp ax, 0
+    je L4
 
 ; copy , 0 , - , prime
-    MOV EAX, 0
-    MOV WORD PTR [prime], AX
+    mov ax, 0
+    mov prime, ax
 
 ; goto , L3 , - , -
-    JMP L3
+    jmp L3
 
 ; label , L4 , - , -
 L4:
 
 ; add , d , 1 , t5
-    MOVZX EAX, WORD PTR [d]
-    MOV EBX, 1
-    ADD EAX, EBX
-    MOV DWORD PTR [t5], EAX
+    mov ax, d
+    mov bx, 1
+    add ax, bx
+    mov t5, ax
 
 ; copy , t5 , - , d
-    MOV EAX, DWORD PTR [t5]
-    MOV WORD PTR [d], AX
+    mov ax, t5
+    mov d, ax
 
 ; goto , L2 , - , -
-    JMP L2
+    jmp L2
 
 ; label , L3 , - , -
 L3:
 
 ; copy , 0 , - , t6
-    MOV EAX, 0
-    MOV DWORD PTR [t6], EAX
+    mov ax, 0
+    mov t6, ax
 
 ; eq , prime , 1 , t7
-    MOVSX EAX, WORD PTR [prime]
-    MOV EBX, 1
-    CMP EAX, EBX
-    SETE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t7], EAX
+    mov ax, prime
+    mov bx, 1
+    cmp ax, bx
+    je yes3
+    mov ax, 0
+    jmp done3
+yes3:
+    mov ax, 1
+done3:
+    mov t7, ax
 
 ; iffalse , t7 , L5 , -
-    MOV EAX, DWORD PTR [t7]
-    CMP EAX, 0
-    JE L5
+    mov ax, t7
+    cmp ax, 0
+    je L5
 
 ; eq , n , 1 , t9
-    MOVZX EAX, WORD PTR [n]
-    MOV EBX, 1
-    CMP EAX, EBX
-    SETE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t9], EAX
+    mov ax, n
+    mov bx, 1
+    cmp ax, bx
+    je yes4
+    mov ax, 0
+    jmp done4
+yes4:
+    mov ax, 1
+done4:
+    mov t9, ax
 
 ; not , t9 , - , t8
-    MOV EAX, DWORD PTR [t9]
-    CMP EAX, 0
-    SETE AL
-    MOVZX EAX, AL
-    MOV DWORD PTR [t8], EAX
+    mov ax, t9
+    cmp ax, 0
+    je yes5
+    mov ax, 0
+    jmp done5
+yes5:
+    mov ax, 1
+done5:
+    mov t8, ax
 
 ; iffalse , t8 , L5 , -
-    MOV EAX, DWORD PTR [t8]
-    CMP EAX, 0
-    JE L5
+    mov ax, t8
+    cmp ax, 0
+    je L5
 
 ; copy , 1 , - , t6
-    MOV EAX, 1
-    MOV DWORD PTR [t6], EAX
+    mov ax, 1
+    mov t6, ax
 
 ; label , L5 , - , -
 L5:
 
 ; iffalse , t6 , L6 , -
-    MOV EAX, DWORD PTR [t6]
-    CMP EAX, 0
-    JE L6
+    mov ax, t6
+    cmp ax, 0
+    je L6
 
 ; write , n , - , -
-    MOVZX EAX, WORD PTR [n]
-    CALL print_int
+    mov ax, n
+    call print_int
 
 ; write , " is prime" , - , -
-    MOV EDX, OFFSET msg0
-    CALL print_str
+    mov dx, offset msg0
+    call print_str
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; add , count , 1 , t10
-    MOVZX EAX, WORD PTR [count]
-    MOV EBX, 1
-    ADD EAX, EBX
-    MOV DWORD PTR [t10], EAX
+    mov ax, count
+    mov bx, 1
+    add ax, bx
+    mov t10, ax
 
 ; copy , t10 , - , count
-    MOV EAX, DWORD PTR [t10]
-    MOV WORD PTR [count], AX
+    mov ax, t10
+    mov count, ax
 
 ; add , total , n , t11
-    MOV EAX, DWORD PTR [total]
-    MOVZX EBX, WORD PTR [n]
-    ADD EAX, EBX
-    MOV DWORD PTR [t11], EAX
+    mov ax, total
+    mov bx, n
+    add ax, bx
+    mov t11, ax
 
 ; copy , t11 , - , total
-    MOV EAX, DWORD PTR [t11]
-    MOV DWORD PTR [total], EAX
+    mov ax, t11
+    mov total, ax
 
 ; label , L6 , - , -
 L6:
 
 ; add , n , 1 , t12
-    MOVZX EAX, WORD PTR [n]
-    MOV EBX, 1
-    ADD EAX, EBX
-    MOV DWORD PTR [t12], EAX
+    mov ax, n
+    mov bx, 1
+    add ax, bx
+    mov t12, ax
 
 ; copy , t12 , - , n
-    MOV EAX, DWORD PTR [t12]
-    MOV WORD PTR [n], AX
+    mov ax, t12
+    mov n, ax
 
 ; goto , L0 , - , -
-    JMP L0
+    jmp L0
 
 ; label , L1 , - , -
 L1:
 
 ; write , "primes below " , - , -
-    MOV EDX, OFFSET msg1
-    CALL print_str
+    mov dx, offset msg1
+    call print_str
 
 ; write , limit , - , -
-    MOVZX EAX, WORD PTR [limit]
-    CALL print_int
+    mov ax, limit
+    call print_int
 
 ; write , " = " , - , -
-    MOV EDX, OFFSET msg2
-    CALL print_str
+    mov dx, offset msg2
+    call print_str
 
 ; write , count , - , -
-    MOVZX EAX, WORD PTR [count]
-    CALL print_int
+    mov ax, count
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; write , "their sum = " , - , -
-    MOV EDX, OFFSET msg3
-    CALL print_str
+    mov dx, offset msg3
+    call print_str
 
 ; write , total , - , -
-    MOV EAX, DWORD PTR [total]
-    CALL print_int
+    mov ax, total
+    call print_int
 
 ; line , - , - , -
-    CALL print_nl
+    call print_nl
 
 ; stop , - , - , -
-    MOV AH, 4Ch
-    INT 21h
-MAIN ENDP
-END MAIN
+    mov ah, 4ch
+    int 21h
+
+; printing routines
+
+print_int proc
+    push bx
+    push cx
+    push dx
+    mov cx, 0
+    mov bx, 10
+    cmp ax, 0
+    jge pi_digits
+    push ax
+    mov dl, '-'
+    mov ah, 2
+    int 21h
+    pop ax
+    neg ax
+pi_digits:
+    mov dx, 0
+    div bx
+    push dx
+    inc cx
+    cmp ax, 0
+    jne pi_digits
+pi_write:
+    pop dx
+    add dl, '0'
+    mov ah, 2
+    int 21h
+    loop pi_write
+    pop dx
+    pop cx
+    pop bx
+    ret
+print_int endp
+
+print_str proc
+    mov ah, 9
+    int 21h
+    ret
+print_str endp
+
+print_nl proc
+    mov dl, 13
+    mov ah, 2
+    int 21h
+    mov dl, 10
+    mov ah, 2
+    int 21h
+    ret
+print_nl endp
+
+; data
+
+limit      dw 0
+n          dw 0
+count      dw 0
+total      dw 0
+d          dw 0
+prime      dw 0
+t0         dw 0
+t1         dw 0
+t2         dw 0
+t3         dw 0
+t4         dw 0
+t5         dw 0
+t6         dw 0
+t7         dw 0
+t9         dw 0
+t8         dw 0
+t10        dw 0
+t11        dw 0
+t12        dw 0
+msg0       db ' is prime$'
+msg1       db 'primes below $'
+msg2       db ' = $'
+msg3       db 'their sum = $'
