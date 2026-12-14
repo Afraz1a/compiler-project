@@ -1,0 +1,74 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "util.h"
+#include "report.h"
+#include "lexer.h"
+
+static char *read_file(const char *path)
+{
+    FILE *in = fopen(path, "rb");
+    long size;
+    char *text;
+
+    if (in == NULL) {
+        fprintf(stderr, "cannot open %s\n", path);
+        exit(1);
+    }
+    fseek(in, 0, SEEK_END);
+    size = ftell(in);
+    fseek(in, 0, SEEK_SET);
+    text = mem((size_t)size + 1);
+    if (fread(text, 1, (size_t)size, in) != (size_t)size) {
+        fclose(in);
+        fprintf(stderr, "cannot read %s\n", path);
+        exit(1);
+    }
+    text[size] = '\0';
+    fclose(in);
+    return text;
+}
+
+static char *base_name(const char *path)
+{
+    const char *start = path;
+    const char *p;
+    char *out;
+    int n;
+
+    for (p = path; *p != '\0'; p++)
+        if (*p == '/' || *p == '\\')
+            start = p + 1;
+    n = (int)strlen(start);
+    for (p = start + n; p > start; p--)
+        if (*p == '.') {
+            n = (int)(p - start);
+            break;
+        }
+    out = copy_part(start, n);
+    return out;
+}
+
+int main(int argc, char **argv)
+{
+    const char *path = argc > 1 ? argv[1] : "examples/search.citu";
+    char *source = read_file(path);
+    char *name = base_name(path);
+    List *errors = new_list();
+    List *tokens;
+
+    tokens = scan(source, errors);
+    write_tokens(tokens, join(join("build/", name), ".tokens"));
+
+    printf("input file : %s\n", path);
+    printf("tokens : %d\n", tokens->count);
+
+    if (errors->count > 0)
+        show_problems(errors, "error");
+    else
+        printf("errors : 0\n");
+
+    free_all();
+    return errors->count > 0 ? 1 : 0;
+}

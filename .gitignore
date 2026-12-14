@@ -10,3 +10,5 @@ desktop.ini
 /lexer.py
 /sample.c
 /tokens.txt
+cituc.exe
+*.o
