@@ -9,12 +9,14 @@ from citu.optimizer import optimize, write_report
 from citu.target import generate as generate_target, write_target
 from citu.assembler import assemble, write_program, write_listing, Problem
 
-filename = "examples/search.citu"
+filename = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "..", "examples", "search.citu")
 if len(sys.argv) > 1:
     filename = sys.argv[1]
 
 name = os.path.splitext(os.path.basename(filename))[0]
-folder = "build"
+here = os.path.dirname(os.path.abspath(__file__))
+folder = os.path.join(here, "build")
 if not os.path.isdir(folder):
     os.makedirs(folder)
 
