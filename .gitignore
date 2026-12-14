@@ -14,3 +14,5 @@ cituc.exe
 *.o
 
 /c/cituc.exe
+
+.vscode/
