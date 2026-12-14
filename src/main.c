@@ -7,6 +7,8 @@
 #include "lexer.h"
 #include "parser.h"
 #include "semantic.h"
+#include "codegen.h"
+#include "optimizer.h"
 
 static char *read_file(const char *path)
 {
@@ -61,6 +63,8 @@ int main(int argc, char **argv)
     List *tokens;
     Node *tree;
     Checker *checker;
+    List *quads = new_list();
+    Result *better = NULL;
 
     tokens = scan(source, errors);
     write_tokens(tokens, join(join("build/", name), ".tokens"));
@@ -72,7 +76,18 @@ int main(int argc, char **argv)
 
     printf("input file : %s\n", path);
     printf("tokens : %d\n", tokens->count);
+    if (errors->count == 0) {
+        quads = generate(tree, checker->table);
+        write_code(quads, join(join("build/", name), ".tac"));
+
+        better = optimize(quads);
+        write_code(better->code, join(join("build/", name), ".opt.tac"));
+        write_report(better, join(join("build/", name), ".report"));
+    }
+
     printf("symbols : %d\n", checker->table->count);
+    printf("instructions : %d\n", quads->count);
+    printf("after optimizer : %d\n", better == NULL ? 0 : better->after);
 
     if (errors->count > 0)
         show_problems(errors, "error");
