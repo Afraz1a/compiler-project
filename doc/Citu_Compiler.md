@@ -5,32 +5,37 @@ Student ID: BSCS23029
 Repository: https://github.com/Afraz1a/compiler-project
 
 Citu is a small language whose keywords are Urdu words. The compiler is
-written in C. Build it and run it like this:
+written in C and lives in the `c` folder. Build it and run it like
+this:
 
 ```
-make
+cd c
 ```
 
 ```
-cituc examples/search.citu
+mingw32-make
 ```
 
-The same compiler was first written in Python, and that version is kept
-in the `python` folder. The two produce byte for byte the same files, so
-either can be used to check the other.
+```
+cituc ../examples/search.citu
+```
+
+The same compiler was first written in Python and is kept in the
+`python` folder. The two were written from the same design and produce
+byte for byte the same files, so either can be used to check the other.
 
 It has seven parts, and each part writes its result into the build
 folder.
 
 | File | Part | Writes |
 |---|---|---|
-| `src/lexer.c` | lexical analysis | `name.tokens` |
-| `src/parser.c` | syntax analysis | `name.tree` |
-| `src/semantic.c` | semantic analysis | `name.symbols` |
-| `src/codegen.c` | intermediate code | `name.tac` |
-| `src/optimizer.c` | optimisation | `name.opt.tac`, `name.report` |
-| `src/target.c` | target code | `name.asm`, `name.opt.asm` |
-| `src/assembler.c` | machine code | `name.com`, `name.lst` |
+| `c/src/lexer.c` | lexical analysis | `name.tokens` |
+| `c/src/parser.c` | syntax analysis | `name.tree` |
+| `c/src/semantic.c` | semantic analysis | `name.symbols` |
+| `c/src/codegen.c` | intermediate code | `name.tac` |
+| `c/src/optimizer.c` | optimisation | `name.opt.tac`, `name.report` |
+| `c/src/target.c` | target code | `name.asm`, `name.opt.asm` |
+| `c/src/assembler.c` | machine code | `name.com`, `name.lst` |
 
 The keywords are:
 
@@ -770,18 +775,20 @@ Shared with umarsuleman@gmail.com and mscs24052@itu.edu.pk.
 
 ```
 compiler-project/
-    Makefile
-    src/main.c
-    src/util.c
-    src/report.c
-    src/lexer.c
-    src/parser.c
-    src/semantic.c
-    src/codegen.c
-    src/optimizer.c
-    src/target.c
-    src/assembler.c
+    c/Makefile
+    c/src/main.c           the driver
+    c/src/util.c           memory, lists, text, bytes
+    c/src/report.c         errors and warnings
+    c/src/lexer.c          phase 1
+    c/src/parser.c         phase 2
+    c/src/semantic.c       phase 3
+    c/src/codegen.c        phase 4, three address code
+    c/src/target.c         phase 4, assembly, and code gen 2
+    c/src/optimizer.c      phase 5
+    c/src/assembler.c      phase 6
+    c/build/               the files the C compiler writes
     python/                the same compiler written in Python
+    python/build/          the files the Python compiler writes
     examples/search.citu
     examples/primes.citu
     examples/average.citu

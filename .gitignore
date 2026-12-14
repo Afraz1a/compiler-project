@@ -12,3 +12,5 @@ desktop.ini
 /tokens.txt
 cituc.exe
 *.o
+
+/c/cituc.exe
