@@ -5,6 +5,7 @@
 #include "util.h"
 #include "report.h"
 #include "lexer.h"
+#include "parser.h"
 
 static char *read_file(const char *path)
 {
@@ -57,9 +58,13 @@ int main(int argc, char **argv)
     char *name = base_name(path);
     List *errors = new_list();
     List *tokens;
+    Node *tree;
 
     tokens = scan(source, errors);
     write_tokens(tokens, join(join("build/", name), ".tokens"));
+
+    tree = parse(tokens, errors);
+    write_tree(tree, join(join("build/", name), ".tree"));
 
     printf("input file : %s\n", path);
     printf("tokens : %d\n", tokens->count);

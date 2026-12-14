@@ -1,0 +1,144 @@
+PARSE TREE
+-----------------------------------
+Program
+    Declare int32 count
+        Number 10
+    Array int16 marks 10
+    SetItem marks
+        Number 0
+        Number 72
+    SetItem marks
+        Number 1
+        Number 48
+    SetItem marks
+        Number 2
+        Number 91
+    SetItem marks
+        Number 3
+        Number 65
+    SetItem marks
+        Number 4
+        Number 33
+    SetItem marks
+        Number 5
+        Number 88
+    SetItem marks
+        Number 6
+        Number 57
+    SetItem marks
+        Number 7
+        Number 79
+    SetItem marks
+        Number 8
+        Number 95
+    SetItem marks
+        Number 9
+        Number 61
+    Declare int16 lowest
+        Number 32767
+    Declare int16 highest
+        Negate
+            Number 32768
+    Declare int32 sum
+        Number 0
+    Declare int32 passed
+        Number 0
+    Declare int32 k
+        Number 0
+    While
+        Binary <
+            Name k
+            Name count
+        Block
+            If
+                Binary <
+                    Item marks
+                        Name k
+                    Name lowest
+                Block
+                    Set lowest
+                        Item marks
+                            Name k
+            If
+                Binary >
+                    Item marks
+                        Name k
+                    Name highest
+                Block
+                    Set highest
+                        Item marks
+                            Name k
+            Set sum
+                Binary +
+                    Name sum
+                    Item marks
+                        Name k
+            If
+                Binary >=
+                    Item marks
+                        Name k
+                    Number 50
+                Block
+                    Set passed
+                        Binary +
+                            Name passed
+                            Number 1
+            Set k
+                Binary +
+                    Name k
+                    Number 1
+    Declare int32 mean
+        Binary /
+            Name sum
+            Name count
+    Declare char grade
+        Character F
+    If
+        Binary >=
+            Name mean
+            Number 80
+        Block
+            Set grade
+                Character A
+        Block
+            If
+                Binary >=
+                    Name mean
+                    Number 70
+                Block
+                    Set grade
+                        Character B
+                Block
+                    If
+                        Binary ya
+                            Binary >=
+                                Name mean
+                                Number 60
+                            Binary >=
+                                Name mean
+                                Number 55
+                        Block
+                            Set grade
+                                Character C
+    Print
+        Text lowest = 
+        Name lowest
+    Print
+        Text highest = 
+        Name highest
+    Print
+        Text sum = 
+        Name sum
+    Print
+        Text mean = 
+        Name mean
+    Print
+        Text passed = 
+        Name passed
+        Text  of 
+        Name count
+    Print
+        Text grade = 
+        Name grade
+-----------------------------------
+total nodes = 140

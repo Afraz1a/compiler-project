@@ -1,0 +1,66 @@
+PARSE TREE
+-----------------------------------
+Program
+    Declare int32 size
+        Number 8
+    Array int32 a 8
+    SetItem a
+        Number 0
+        Number 14
+    SetItem a
+        Number 1
+        Number 7
+    SetItem a
+        Number 2
+        Number 23
+    SetItem a
+        Number 3
+        Number 0
+    SetItem a
+        Number 4
+        Number 9
+    SetItem a
+        Number 5
+        Number 0
+    SetItem a
+        Number 6
+        Number 31
+    SetItem a
+        Number 7
+        Number 5
+    Declare int32 i
+        Number 0
+    Declare int32 found
+        Negate
+            Number 1
+    While
+        Binary <
+            Name i
+            Name size
+        Block
+            If
+                Binary =
+                    Item a
+                        Name i
+                    Number 0
+                Block
+                    Set found
+                        Name i
+                    Break
+            Set i
+                Binary +
+                    Name i
+                    Number 1
+    If
+        Binary <
+            Name found
+            Number 0
+        Block
+            Print
+                Text no zero in the array
+        Block
+            Print
+                Text first zero at index 
+                Name found
+-----------------------------------
+total nodes = 62

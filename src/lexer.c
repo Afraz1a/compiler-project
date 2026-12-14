@@ -257,7 +257,7 @@ List *scan(const char *source, List *errors)
                 Token *t = make("STRING", copy_part(source + from,
                                                     i - from),
                                 0, line, col);
-                t->text = copy_text(t->text);
+                t->word = unescape(source + from + 1, i - from - 2);
                 add(tokens, t);
             }
             continue;
