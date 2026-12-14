@@ -6,6 +6,7 @@
 #include "report.h"
 #include "lexer.h"
 #include "parser.h"
+#include "semantic.h"
 
 static char *read_file(const char *path)
 {
@@ -59,20 +60,29 @@ int main(int argc, char **argv)
     List *errors = new_list();
     List *tokens;
     Node *tree;
+    Checker *checker;
 
     tokens = scan(source, errors);
     write_tokens(tokens, join(join("build/", name), ".tokens"));
 
     tree = parse(tokens, errors);
+    checker = check(tree, errors);
     write_tree(tree, join(join("build/", name), ".tree"));
+    write_symbols(checker, join(join("build/", name), ".symbols"));
 
     printf("input file : %s\n", path);
     printf("tokens : %d\n", tokens->count);
+    printf("symbols : %d\n", checker->table->count);
 
     if (errors->count > 0)
         show_problems(errors, "error");
     else
         printf("errors : 0\n");
+
+    if (checker->warnings->count > 0)
+        show_problems(checker->warnings, "warning");
+    else
+        printf("warnings : 0\n");
 
     free_all();
     return errors->count > 0 ? 1 : 0;

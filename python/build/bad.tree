@@ -1,0 +1,40 @@
+PARSE TREE
+-----------------------------------
+Program
+    Array int32 a 3
+    Declare int32 x
+        Number 5 : number
+    Declare int32 x
+        Number 6 : number
+    Declare char c
+        Number 70000 : number
+    SetItem a
+        Negate : number
+            Number 1 : number
+        Number 1 : number
+    SetItem a
+        Number 7 : number
+        Number 2 : number
+    Declare int32 u
+    Declare int32 v
+        Binary + : int32
+            Name u : int32
+            Number 1 : number
+    If
+        Name x : int32
+        Block
+            Print
+                Text hi : text
+    Break
+    Declare int32 z
+        Binary / : int32
+            Name x : int32
+            Number 0 : number
+    Declare real r
+        RealNumber 2.5 : real
+    Declare int32 m
+        Binary %
+            Name x : int32
+            Name r : real
+-----------------------------------
+total nodes = 36

@@ -84,10 +84,10 @@ char *join(const char *a, const char *b)
     return out;
 }
 
-char *from_number(long value)
+char *from_number(long long value)
 {
     char buffer[32];
-    sprintf(buffer, "%ld", value);
+    sprintf(buffer, "%lld", value);
     return copy_text(buffer);
 }
 
@@ -201,7 +201,7 @@ int is_whole_number(const char *text)
     return 1;
 }
 
-long to_number(const char *text)
+long long to_number(const char *text)
 {
-    return strtol(text, NULL, 10);
+    return strtoll(text, NULL, 10);
 }

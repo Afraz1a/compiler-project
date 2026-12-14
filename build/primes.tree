@@ -2,75 +2,75 @@ PARSE TREE
 -----------------------------------
 Program
     Declare uint16 limit
-        Number 40
+        Number 40 : number
     Declare uint16 n
-        Number 2
+        Number 2 : number
     Declare uint16 count
-        Number 0
+        Number 0 : number
     Declare uint32 total
-        Number 0
+        Number 0 : number
     While
-        Binary <
-            Name n
-            Name limit
+        Binary < : truth
+            Name n : uint16
+            Name limit : uint16
         Block
             Declare uint16 d
-                Number 2
+                Number 2 : number
             Declare int16 prime
-                Number 1
+                Number 1 : number
             While
-                Binary <=
-                    Binary *
-                        Name d
-                        Name d
-                    Name n
+                Binary <= : truth
+                    Binary * : uint16
+                        Name d : uint16
+                        Name d : uint16
+                    Name n : uint16
                 Block
                     If
-                        Binary =
-                            Binary %
-                                Name n
-                                Name d
-                            Number 0
+                        Binary = : truth
+                            Binary % : uint16
+                                Name n : uint16
+                                Name d : uint16
+                            Number 0 : number
                         Block
                             Set prime
-                                Number 0
+                                Number 0 : number
                             Break
                     Set d
-                        Binary +
-                            Name d
-                            Number 1
+                        Binary + : uint16
+                            Name d : uint16
+                            Number 1 : number
             If
-                Binary aur
-                    Binary =
-                        Name prime
-                        Number 1
-                    Not
-                        Binary =
-                            Name n
-                            Number 1
+                Binary aur : truth
+                    Binary = : truth
+                        Name prime : int16
+                        Number 1 : number
+                    Not : truth
+                        Binary = : truth
+                            Name n : uint16
+                            Number 1 : number
                 Block
                     Print
-                        Name n
-                        Text  is prime
+                        Name n : uint16
+                        Text  is prime : text
                     Set count
-                        Binary +
-                            Name count
-                            Number 1
+                        Binary + : uint16
+                            Name count : uint16
+                            Number 1 : number
                     Set total
-                        Binary +
-                            Name total
-                            Name n
+                        Binary + : uint32
+                            Name total : uint32
+                            Name n : uint16
             Set n
-                Binary +
-                    Name n
-                    Number 1
+                Binary + : uint16
+                    Name n : uint16
+                    Number 1 : number
     Print
-        Text primes below 
-        Name limit
-        Text  = 
-        Name count
+        Text primes below  : text
+        Name limit : uint16
+        Text  =  : text
+        Name count : uint16
     Print
-        Text their sum = 
-        Name total
+        Text their sum =  : text
+        Name total : uint32
 -----------------------------------
 total nodes = 72

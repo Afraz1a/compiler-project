@@ -19,7 +19,7 @@ struct Node {
     char *datatype;    /* Declare Array */
     char *op;          /* Binary */
     char *text;        /* Text RealNumber */
-    long number;       /* Number Character, and the size of an Array */
+    long long number;  /* Number Character, and the size of an Array */
 
     Node *value;       /* Declare Set SetItem Negate Not */
     Node *index;       /* SetItem Item */

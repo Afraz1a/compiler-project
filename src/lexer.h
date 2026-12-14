@@ -6,7 +6,7 @@
 typedef struct {
     char *kind;     /* SHURO, IDENTIFIER, NUMBER, PLUS and so on */
     char *text;     /* exactly what was in the file */
-    long value;     /* the number behind a number or a character */
+    long long value;  /* the number behind a number or a character */
     char *word;     /* the text inside a string, escapes undone */
     int line;
     int col;

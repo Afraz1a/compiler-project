@@ -93,7 +93,7 @@ static int digit(char c)
     return c >= '0' && c <= '9';
 }
 
-static Token *make(const char *kind, const char *text, long value,
+static Token *make(const char *kind, const char *text, long long value,
                    int line, int col)
 {
     Token *t = mem(sizeof(Token));

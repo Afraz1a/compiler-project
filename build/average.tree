@@ -2,143 +2,143 @@ PARSE TREE
 -----------------------------------
 Program
     Declare int32 count
-        Number 10
+        Number 10 : number
     Array int16 marks 10
     SetItem marks
-        Number 0
-        Number 72
+        Number 0 : number
+        Number 72 : number
     SetItem marks
-        Number 1
-        Number 48
+        Number 1 : number
+        Number 48 : number
     SetItem marks
-        Number 2
-        Number 91
+        Number 2 : number
+        Number 91 : number
     SetItem marks
-        Number 3
-        Number 65
+        Number 3 : number
+        Number 65 : number
     SetItem marks
-        Number 4
-        Number 33
+        Number 4 : number
+        Number 33 : number
     SetItem marks
-        Number 5
-        Number 88
+        Number 5 : number
+        Number 88 : number
     SetItem marks
-        Number 6
-        Number 57
+        Number 6 : number
+        Number 57 : number
     SetItem marks
-        Number 7
-        Number 79
+        Number 7 : number
+        Number 79 : number
     SetItem marks
-        Number 8
-        Number 95
+        Number 8 : number
+        Number 95 : number
     SetItem marks
-        Number 9
-        Number 61
+        Number 9 : number
+        Number 61 : number
     Declare int16 lowest
-        Number 32767
+        Number 32767 : number
     Declare int16 highest
-        Negate
-            Number 32768
+        Negate : number
+            Number 32768 : number
     Declare int32 sum
-        Number 0
+        Number 0 : number
     Declare int32 passed
-        Number 0
+        Number 0 : number
     Declare int32 k
-        Number 0
+        Number 0 : number
     While
-        Binary <
-            Name k
-            Name count
+        Binary < : truth
+            Name k : int32
+            Name count : int32
         Block
             If
-                Binary <
-                    Item marks
-                        Name k
-                    Name lowest
+                Binary < : truth
+                    Item marks : int16
+                        Name k : int32
+                    Name lowest : int16
                 Block
                     Set lowest
-                        Item marks
-                            Name k
+                        Item marks : int16
+                            Name k : int32
             If
-                Binary >
-                    Item marks
-                        Name k
-                    Name highest
+                Binary > : truth
+                    Item marks : int16
+                        Name k : int32
+                    Name highest : int16
                 Block
                     Set highest
-                        Item marks
-                            Name k
+                        Item marks : int16
+                            Name k : int32
             Set sum
-                Binary +
-                    Name sum
-                    Item marks
-                        Name k
+                Binary + : int32
+                    Name sum : int32
+                    Item marks : int16
+                        Name k : int32
             If
-                Binary >=
-                    Item marks
-                        Name k
-                    Number 50
+                Binary >= : truth
+                    Item marks : int16
+                        Name k : int32
+                    Number 50 : number
                 Block
                     Set passed
-                        Binary +
-                            Name passed
-                            Number 1
+                        Binary + : int32
+                            Name passed : int32
+                            Number 1 : number
             Set k
-                Binary +
-                    Name k
-                    Number 1
+                Binary + : int32
+                    Name k : int32
+                    Number 1 : number
     Declare int32 mean
-        Binary /
-            Name sum
-            Name count
+        Binary / : int32
+            Name sum : int32
+            Name count : int32
     Declare char grade
-        Character F
+        Character F : char
     If
-        Binary >=
-            Name mean
-            Number 80
+        Binary >= : truth
+            Name mean : int32
+            Number 80 : number
         Block
             Set grade
-                Character A
+                Character A : char
         Block
             If
-                Binary >=
-                    Name mean
-                    Number 70
+                Binary >= : truth
+                    Name mean : int32
+                    Number 70 : number
                 Block
                     Set grade
-                        Character B
+                        Character B : char
                 Block
                     If
-                        Binary ya
-                            Binary >=
-                                Name mean
-                                Number 60
-                            Binary >=
-                                Name mean
-                                Number 55
+                        Binary ya : truth
+                            Binary >= : truth
+                                Name mean : int32
+                                Number 60 : number
+                            Binary >= : truth
+                                Name mean : int32
+                                Number 55 : number
                         Block
                             Set grade
-                                Character C
+                                Character C : char
     Print
-        Text lowest = 
-        Name lowest
+        Text lowest =  : text
+        Name lowest : int16
     Print
-        Text highest = 
-        Name highest
+        Text highest =  : text
+        Name highest : int16
     Print
-        Text sum = 
-        Name sum
+        Text sum =  : text
+        Name sum : int32
     Print
-        Text mean = 
-        Name mean
+        Text mean =  : text
+        Name mean : int32
     Print
-        Text passed = 
-        Name passed
-        Text  of 
-        Name count
+        Text passed =  : text
+        Name passed : int32
+        Text  of  : text
+        Name count : int32
     Print
-        Text grade = 
-        Name grade
+        Text grade =  : text
+        Name grade : char
 -----------------------------------
 total nodes = 140

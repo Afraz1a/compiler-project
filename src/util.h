@@ -10,7 +10,7 @@ void *mem(size_t bytes);
 char *copy_text(const char *text);
 char *copy_part(const char *text, int length);
 char *join(const char *a, const char *b);
-char *from_number(long value);
+char *from_number(long long value);
 void free_all(void);
 
 /* A list that grows. It holds pointers, so every kind of list in the
@@ -49,6 +49,6 @@ void add_byte(Bytes *b, int value);
 
 int same(const char *a, const char *b);
 int is_whole_number(const char *text);
-long to_number(const char *text);
+long long to_number(const char *text);
 
 #endif
