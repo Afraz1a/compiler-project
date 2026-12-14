@@ -20,10 +20,6 @@ mingw32-make
 cituc ../examples/search.citu
 ```
 
-The same compiler was first written in Python and is kept in the
-`python` folder. The two were written from the same design and produce
-byte for byte the same files, so either can be used to check the other.
-
 It has seven parts, and each part writes its result into the build
 folder.
 
@@ -396,9 +392,9 @@ and if `λ` is in FIRST(α) then also for every `a` in FOLLOW(A). A blank
 cell is an error.
 
 Doing this for all 69 productions fills 222 cells and no cell gets two
-productions, so the grammar is LL(1). The parser is written as recursive
-descent with one function per nonterminal, which makes the same choice
-the table would make, with one token of lookahead and no backtracking.
+productions, so the grammar is LL(1). The parser is recursive descent,
+one function per nonterminal. It makes the same choice the table would
+make, with one token of lookahead and no backtracking.
 
 ---
 
@@ -454,12 +450,12 @@ name. A declaration only looks in the last list, so declaring the same
 name twice in one block is an error but shadowing is allowed.
 
 **Symbol table.** A list of every symbol that was ever declared. Popping
-a scope hides it from lookup but does not remove it from this list, which
-is what gets written to the symbol file and what the code generator walks
-to reserve storage. Each symbol holds its name, the name used in the
-generated code, whether it is a plain variable or an array, its type, its
-number of elements, its byte offset, its scope, its line, and whether it
-has been given a value yet.
+a scope hides a symbol from lookup but does not take it out of this
+list. The list is what gets written to the symbol file, and what the
+code generator walks to reserve storage. Each symbol holds its name, the
+name used in the generated code, whether it is a plain variable or an
+array, its type, its number of elements, its byte offset, its scope, its
+line, and whether it has been given a value yet.
 
 The second name is needed because two different blocks can both declare a
 `d`. They are different variables and must not share storage, so the
@@ -484,8 +480,9 @@ stop
 
 The generator also keeps a list of the exit labels of the loops it is
 inside. `jabtak` pushes its exit label before the body and pops it after,
-so `nikal` is a `goto` to the last one. It is also how the compiler knows
-that a `nikal` outside any loop has nowhere to jump.
+so `nikal` is a `goto` to the last one. If the list is empty then the
+`nikal` sits outside every loop, which is the error the compiler
+reports.
 
 **Error list.** One list of line, part and message, filled by all
 the parts, so one run reports every problem instead of only the first.
@@ -637,12 +634,12 @@ the block.
 
 The second half works over the whole list. It joins up copies, so
 `add i 1 t4` followed by `copy t4 - i` becomes `add i 1 i` whenever the
-temporary is read nowhere else; it deletes instructions whose result is
-never read; it deletes instructions that cannot be reached, meaning
-anything after a `goto` or `stop` up to the next label; and it removes a
-`goto` that jumps to the very next line and labels that nothing jumps
-to. Division is never deleted even when its result is unused, because it
-can fail at run time.
+temporary is read nowhere else. It deletes instructions whose result is
+never read, and instructions that cannot be reached, meaning anything
+after a `goto` or `stop` up to the next label. It also removes a `goto`
+that jumps to the very next line, and labels that nothing jumps to.
+Division is never deleted even when its result is unused, because it can
+fail at run time.
 
 The two halves run one after the other, up to five times, until a round
 changes nothing.
@@ -754,8 +751,8 @@ and every variable; these go in a name table. The second pass walks the
 file again and writes the bytes, looking each name up in that table.
 Two passes are needed because a `jmp` can point at a label further down
 the file, whose address is not known the first time it is read. Filling
-those addresses in is the linking step, and because a COM program is one
-piece with no relocation, it is the whole of it.
+those addresses in is the linking step. A COM program is one piece with
+no relocation, so that is all the linking there is.
 
 One thing the 8086 cannot do is a conditional jump to a faraway label:
 `je` and the rest can only reach 127 bytes. The assembler therefore
@@ -787,8 +784,6 @@ compiler-project/
     c/src/optimizer.c      phase 5
     c/src/assembler.c      phase 6
     c/build/               the files the C compiler writes
-    python/                the same compiler written in Python
-    python/build/          the files the Python compiler writes
     examples/search.citu
     examples/primes.citu
     examples/average.citu
