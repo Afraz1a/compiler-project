@@ -425,11 +425,11 @@ the table would make, with one token of lookahead and no backtracking.
 
 **Token.** One object per token, holding the token name, the exact text,
 the value behind a literal, and the line and column. The line and column
-are the reason the later parts can still report an error on the right
-line after the source text is gone.
+are kept so that the later parts can still report an error on the right
+line once the source text itself is gone.
 
-**Token list.** A plain list of tokens ending with `EOF`. A list and not
-a stream, so the parser is only an index into it.
+**Token list.** A plain list of tokens ending with `EOF`. It is a list
+rather than a stream, so the parser is only an index into it.
 
 **Keyword table.** An array of pairs, the word and its token name. Every
 identifier is looked up in it and becomes a keyword if it is found.
@@ -466,8 +466,8 @@ The second name is needed because two different blocks can both declare a
 second one is called `d_2`.
 
 **Quadruple list.** The three address code, a flat list where each entry
-is four strings: the operation, two arguments and a result. Flat and not
-a tree, because the position in the list is the jump target. A missing
+is four strings: the operation, two arguments and a result. It is kept
+flat because the position in the list is the jump target. A missing
 argument is written `-`. Temporaries are `t0`, `t1` and so on, and labels
 are `L0`, `L1` and so on. The operations are:
 
@@ -650,8 +650,8 @@ changes nothing.
 ### 4.6 name.asm and name.opt.asm
 
 The target code: plain 8086 assembly for a COM program, so it starts
-with `org 100h` and ends with `int 21h`. It is the only one of the five
-files that is not a table, because assembly is not one thing per line.
+with `org 100h` and ends with `int 21h`. Unlike the other text files it
+is not laid out as a table, because assembly is not one thing per line.
 There are no comments in it. Each quadruple becomes one group of
 instructions, the groups are separated by a blank line, and they are in
 the same order as the `.tac` file, so the two can be read side by side.
