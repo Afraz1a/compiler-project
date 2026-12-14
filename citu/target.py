@@ -300,10 +300,69 @@ class Target:
         self.say("int 21h")
 
 
-def generate(code):
+def peephole(lines):
+    """Code Gen 2: drop a load of a value the register already holds.
+
+    What is in ax and bx is forgotten at a label, a jump, a call and at
+    anything that changes a register in a way this pass does not follow,
+    because the next instruction may be reached from somewhere else.
+    """
+    out = []
+    holds = {}
+    removed = 0
+    forget = ("j", "call", "int", "loop", "ret", "imul", "idiv", "div",
+              "cwd", "neg", "inc", "pop", "push", "add", "sub")
+
+    for line in lines:
+        body = line.strip()
+
+        if body == "":
+            out.append(line)
+            continue
+
+        if body.endswith(":"):
+            holds = {}
+            out.append(line)
+            continue
+
+        if body.startswith("mov "):
+            left, right = body[4:].split(", ", 1)
+            if left in ("ax", "bx") and holds.get(left) == right:
+                removed = removed + 1
+                continue
+            if left in ("ax", "bx"):
+                holds[left] = right
+            elif right in ("ax", "bx"):
+                holds[right] = left
+            else:
+                for key in list(holds):
+                    if holds[key] == left:
+                        del holds[key]
+            out.append(line)
+            continue
+
+        if body.startswith(forget):
+            if body.startswith("add bx, bx"):
+                holds.pop("bx", None)
+            elif body.startswith("j") or body.startswith("call") \
+                    or body.startswith("loop") or body.startswith("ret") \
+                    or body.startswith("int"):
+                holds = {}
+            else:
+                holds.pop("ax", None)
+                holds.pop("bx", None)
+        out.append(line)
+
+    return out, removed
+
+
+def generate(code, smart=False):
     target = Target(code)
     lines = target.generate()
-    return lines, target.skipped
+    removed = 0
+    if smart:
+        lines, removed = peephole(lines)
+    return lines, target.skipped, removed
 
 
 def write_target(lines, path):

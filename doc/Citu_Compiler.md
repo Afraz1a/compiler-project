@@ -11,7 +11,8 @@ written in Python and is run like this:
 python cituc.py examples/search.citu
 ```
 
-It has five parts, and each part writes one file into the build folder.
+It has seven parts, and each part writes its result into the build
+folder.
 
 | File | Part | Writes |
 |---|---|---|
@@ -19,7 +20,9 @@ It has five parts, and each part writes one file into the build folder.
 | `citu/parser.py` | syntax analysis | `name.tree` |
 | `citu/semantic.py` | semantic analysis | `name.symbols` |
 | `citu/codegen.py` | intermediate code | `name.tac` |
-| `citu/target.py` | target code | `name.asm` |
+| `citu/optimizer.py` | optimisation | `name.opt.tac`, `name.report` |
+| `citu/target.py` | target code | `name.asm`, `name.opt.asm` |
+| `citu/assembler.py` | machine code | `name.com`, `name.lst` |
 
 The keywords are:
 
@@ -397,7 +400,12 @@ the table would make, with one token of lookahead and no backtracking.
 | scope stack | `semantic.py` | list of dictionaries |
 | symbol table | `semantic.py` | list of symbols |
 | quadruple list | `codegen.py` | list of four strings each |
+| basic blocks | `optimizer.py` | list of start and end pairs |
+| known values | `optimizer.py` | dictionary, name to value |
 | target lines | `target.py` | list of assembly lines |
+| register tracker | `target.py` | dictionary, register to value |
+| name table | `assembler.py` | dictionary, label to address |
+| program image | `assembler.py` | list of bytes |
 | error list | `cituc.py` | list of four values each |
 
 **Token.** One object per token, holding the token name, the exact text,
@@ -486,7 +494,12 @@ separated by a space, a comma and a space.
 | syntax analysis | `name.tree` | the tree, indented |
 | semantic analysis | `name.symbols` | one line per symbol |
 | intermediate code | `name.tac` | one line per quadruple |
-| target code | `name.asm` | assembly, grouped by quadruple |
+| optimisation | `name.opt.tac` | the quadruples after optimising |
+| optimisation | `name.report` | what the optimiser changed |
+| target code | `name.asm` | assembly, one group per quadruple |
+| target code | `name.opt.asm` | assembly after register reuse |
+| machine code | `name.lst` | address, bytes and instruction |
+| machine code | `name.com` | the program, ready to run |
 
 ### 4.1 name.tokens
 
@@ -578,7 +591,48 @@ the `agar` to `L2`.
 
 If any part reports an error, no `.tac` file is written.
 
-### 4.5 name.asm
+### 4.5 name.opt.tac and name.report
+
+The quadruples again after the optimiser, in exactly the format of
+section 4.4, and a short report of what it changed.
+
+```
+WHAT WAS DONE , HOW MANY
+-----------------------------------
+copies joined up , 5
+copies propagated , 2
+dead instructions , 1
+folded constants , 1
+jumps removed , 0
+labels removed , 0
+simplified , 0
+unreachable instructions , 0
+-----------------------------------
+instructions before = 100
+instructions after = 94
+```
+
+The optimiser works in two halves. The first works inside one basic
+block, which is a run of quadruples with no label in the middle and no
+jump out of it, so the order they run in is known. There it folds
+constants (`3 * 4` becomes `12`), simplifies by the rules of arithmetic
+(`x + 0` becomes `x`, `x * 0` becomes `0`), and propagates copies, so a
+name that was just given a value is replaced by that value further down
+the block.
+
+The second half works over the whole list. It joins up copies, so
+`add i 1 t4` followed by `copy t4 - i` becomes `add i 1 i` whenever the
+temporary is read nowhere else; it deletes instructions whose result is
+never read; it deletes instructions that cannot be reached, meaning
+anything after a `goto` or `stop` up to the next label; and it removes a
+`goto` that jumps to the very next line and labels that nothing jumps
+to. Division is never deleted even when its result is unused, because it
+can fail at run time.
+
+The two halves run one after the other, up to five times, until a round
+changes nothing.
+
+### 4.6 name.asm and name.opt.asm
 
 The target code: plain 8086 assembly for a COM program, so it starts
 with `org 100h` and ends with `int 21h`. It is the only one of the five
@@ -631,6 +685,15 @@ of the file, and an array gets `dw n dup(0)`. An index is doubled with
 `add bx, bx` because a word is two bytes, and the element is reached
 with `mov ax, [a + bx]`.
 
+`name.opt.asm` is the same program after the second code generator,
+which keeps track of what is already in `ax` and `bx` and drops a `mov`
+that would load a value the register still holds. After `mov t1, ax` the
+register still holds `t1`, so a following `mov ax, t1` is not needed.
+What a register holds is forgotten at every label and every jump,
+because the next instruction may be reached from somewhere else. This
+removes 4 instructions from search, 7 from primes and 12 from average.
+It is the file that gets assembled.
+
 Printing uses three short routines written into the file: `print_int`
 divides by ten and pushes the digits, `print_str` is DOS function 9, and
 `print_nl` writes carriage return and line feed. A `char` is printed as
@@ -645,6 +708,45 @@ coprocessor. A real operation is skipped rather than written out
 wrongly, and the compiler lists every quadruple it skipped on the
 screen. The earlier parts of the compiler still check `real` fully, and
 none of the three example programs uses it.
+
+### 4.7 name.lst and name.com
+
+The last part is the assembler, which turns the assembly into the bytes
+of a COM program. `name.lst` shows the work: the address of each
+instruction, the bytes it became, and the instruction itself.
+
+```
+ADDRESS , BYTES , INSTRUCTION
+-----------------------------------
+0100 , B8 08 00           , mov ax, 8
+0103 , A3 60 02           , mov size, ax
+0106 , BB 00 00           , mov bx, 0
+0109 , 01 DB              , add bx, bx
+010B , B8 0E 00           , mov ax, 14
+010E , 89 87 62 02        , mov [a + bx], ax
+-----------------------------------
+total bytes = 424
+```
+
+`name.com` is the same bytes with nothing else around them, which is all
+a COM program is: DOS loads the file at address 0100h and jumps to the
+first byte. That is why the assembly starts with `org 100h`, and why the
+addresses in the listing start there.
+
+It assembles in two passes. The first pass walks the file and works out
+how long every instruction is, which gives the address of every label
+and every variable; these go in a name table. The second pass walks the
+file again and writes the bytes, looking each name up in that table.
+Two passes are needed because a `jmp` can point at a label further down
+the file, whose address is not known the first time it is read. Filling
+those addresses in is the linking step, and because a COM program is one
+piece with no relocation, it is the whole of it.
+
+One thing the 8086 cannot do is a conditional jump to a faraway label:
+`je` and the rest can only reach 127 bytes. The assembler therefore
+writes a conditional jump as the opposite jump over a long unconditional
+one, so `je L1` becomes `jne` three bytes forward, then `jmp L1`. That
+always reaches, whatever the distance.
 
 ---
 
@@ -663,7 +765,9 @@ compiler-project/
     citu/parser.py
     citu/semantic.py
     citu/codegen.py
+    citu/optimizer.py
     citu/target.py
+    citu/assembler.py
     examples/search.citu
     examples/primes.citu
     examples/average.citu

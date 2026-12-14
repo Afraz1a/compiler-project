@@ -1,0 +1,142 @@
+ADDRESS , BYTES , INSTRUCTION
+-----------------------------------
+0100 , B8 08 00           , mov ax, 8
+0103 , A3 60 02           , mov size, ax
+0106 , BB 00 00           , mov bx, 0
+0109 , 01 DB              , add bx, bx
+010B , B8 0E 00           , mov ax, 14
+010E , 89 87 62 02        , mov [a + bx], ax
+0112 , BB 01 00           , mov bx, 1
+0115 , 01 DB              , add bx, bx
+0117 , B8 07 00           , mov ax, 7
+011A , 89 87 62 02        , mov [a + bx], ax
+011E , BB 02 00           , mov bx, 2
+0121 , 01 DB              , add bx, bx
+0123 , B8 17 00           , mov ax, 23
+0126 , 89 87 62 02        , mov [a + bx], ax
+012A , BB 03 00           , mov bx, 3
+012D , 01 DB              , add bx, bx
+012F , B8 00 00           , mov ax, 0
+0132 , 89 87 62 02        , mov [a + bx], ax
+0136 , BB 04 00           , mov bx, 4
+0139 , 01 DB              , add bx, bx
+013B , B8 09 00           , mov ax, 9
+013E , 89 87 62 02        , mov [a + bx], ax
+0142 , BB 05 00           , mov bx, 5
+0145 , 01 DB              , add bx, bx
+0147 , B8 00 00           , mov ax, 0
+014A , 89 87 62 02        , mov [a + bx], ax
+014E , BB 06 00           , mov bx, 6
+0151 , 01 DB              , add bx, bx
+0153 , B8 1F 00           , mov ax, 31
+0156 , 89 87 62 02        , mov [a + bx], ax
+015A , BB 07 00           , mov bx, 7
+015D , 01 DB              , add bx, bx
+015F , B8 05 00           , mov ax, 5
+0162 , 89 87 62 02        , mov [a + bx], ax
+0166 , B8 00 00           , mov ax, 0
+0169 , A3 72 02           , mov i, ax
+016C , B8 FF FF           , mov ax, -1
+016F , A3 74 02           , mov found, ax
+0172 , A1 72 02           , mov ax, i
+0175 , 8B 1E 60 02        , mov bx, size
+0179 , 39 D8              , cmp ax, bx
+017B , 7D 03 E9 06 00     , jl yes0
+0180 , B8 00 00           , mov ax, 0
+0183 , E9 03 00           , jmp done0
+0186 , B8 01 00           , mov ax, 1
+0189 , A3 76 02           , mov t1, ax
+018C , 3D 00 00           , cmp ax, 0
+018F , 75 03 E9 42 00     , je L1
+0194 , 8B 1E 72 02        , mov bx, i
+0198 , 01 DB              , add bx, bx
+019A , 8B 87 62 02        , mov ax, [a + bx]
+019E , A3 78 02           , mov t2, ax
+01A1 , BB 00 00           , mov bx, 0
+01A4 , 39 D8              , cmp ax, bx
+01A6 , 75 03 E9 06 00     , je yes1
+01AB , B8 00 00           , mov ax, 0
+01AE , E9 03 00           , jmp done1
+01B1 , B8 01 00           , mov ax, 1
+01B4 , A3 7A 02           , mov t3, ax
+01B7 , 3D 00 00           , cmp ax, 0
+01BA , 75 03 E9 09 00     , je L2
+01BF , A1 72 02           , mov ax, i
+01C2 , A3 74 02           , mov found, ax
+01C5 , E9 0E 00           , jmp L1
+01C8 , A1 72 02           , mov ax, i
+01CB , BB 01 00           , mov bx, 1
+01CE , 01 D8              , add ax, bx
+01D0 , A3 72 02           , mov i, ax
+01D3 , E9 9C FF           , jmp L0
+01D6 , A1 74 02           , mov ax, found
+01D9 , BB 00 00           , mov bx, 0
+01DC , 39 D8              , cmp ax, bx
+01DE , 7D 03 E9 06 00     , jl yes2
+01E3 , B8 00 00           , mov ax, 0
+01E6 , E9 03 00           , jmp done2
+01E9 , B8 01 00           , mov ax, 1
+01EC , A3 7C 02           , mov t5, ax
+01EF , 3D 00 00           , cmp ax, 0
+01F2 , 75 03 E9 0C 00     , je L3
+01F7 , BA 7E 02           , mov dx, offset msg0
+01FA , E8 51 00           , call print_str
+01FD , E8 53 00           , call print_nl
+0200 , E9 0F 00           , jmp L4
+0203 , BA 93 02           , mov dx, offset msg1
+0206 , E8 45 00           , call print_str
+0209 , A1 74 02           , mov ax, found
+020C , E8 07 00           , call print_int
+020F , E8 41 00           , call print_nl
+0212 , B4 4C              , mov ah, 4ch
+0214 , CD 21              , int 21h
+0216 , 53                 , push bx
+0217 , 51                 , push cx
+0218 , 52                 , push dx
+0219 , B9 00 00           , mov cx, 0
+021C , BB 0A 00           , mov bx, 10
+021F , 3D 00 00           , cmp ax, 0
+0222 , 7C 03 E9 0A 00     , jge pi_digits
+0227 , 50                 , push ax
+0228 , B2 2D              , mov dl, '-'
+022A , B4 02              , mov ah, 2
+022C , CD 21              , int 21h
+022E , 58                 , pop ax
+022F , F7 D8              , neg ax
+0231 , BA 00 00           , mov dx, 0
+0234 , F7 F3              , div bx
+0236 , 52                 , push dx
+0237 , 41                 , inc cx
+0238 , 3D 00 00           , cmp ax, 0
+023B , 74 03 E9 F1 FF     , jne pi_digits
+0240 , 5A                 , pop dx
+0241 , 80 C2 30           , add dl, '0'
+0244 , B4 02              , mov ah, 2
+0246 , CD 21              , int 21h
+0248 , E2 F6              , loop pi_write
+024A , 5A                 , pop dx
+024B , 59                 , pop cx
+024C , 5B                 , pop bx
+024D , C3                 , ret
+024E , B4 09              , mov ah, 9
+0250 , CD 21              , int 21h
+0252 , C3                 , ret
+0253 , B2 0D              , mov dl, 13
+0255 , B4 02              , mov ah, 2
+0257 , CD 21              , int 21h
+0259 , B2 0A              , mov dl, 10
+025B , B4 02              , mov ah, 2
+025D , CD 21              , int 21h
+025F , C3                 , ret
+0260 , 00 00              , size       dw 0
+0262 , 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 , a          dw 8 dup(0)
+0272 , 00 00              , i          dw 0
+0274 , 00 00              , found      dw 0
+0276 , 00 00              , t1         dw 0
+0278 , 00 00              , t2         dw 0
+027A , 00 00              , t3         dw 0
+027C , 00 00              , t5         dw 0
+027E , 6E 6F 20 7A 65 72 6F 20 69 6E 20 74 68 65 20 61 72 72 61 79 24 , msg0       db 'no zero in the array$'
+0293 , 66 69 72 73 74 20 7A 65 72 6F 20 61 74 20 69 6E 64 65 78 20 24 , msg1       db 'first zero at index $'
+-----------------------------------
+total bytes = 424

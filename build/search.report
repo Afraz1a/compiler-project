@@ -1,0 +1,13 @@
+WHAT WAS DONE , HOW MANY
+-----------------------------------
+copies joined up , 1
+copies propagated , 1
+dead instructions , 1
+folded constants , 1
+jumps removed , 0
+labels removed , 0
+simplified , 0
+unreachable instructions , 0
+-----------------------------------
+instructions before = 40
+instructions after = 38
