@@ -1,0 +1,186 @@
+ADDRESS , BYTES , INSTRUCTION
+-----------------------------------
+0100 , B8 28 00           , mov ax, 40
+0103 , A3 D0 02           , mov limit, ax
+0106 , B8 02 00           , mov ax, 2
+0109 , A3 D2 02           , mov n, ax
+010C , B8 00 00           , mov ax, 0
+010F , A3 D4 02           , mov count, ax
+0112 , B8 00 00           , mov ax, 0
+0115 , A3 D6 02           , mov total, ax
+0118 , A1 D2 02           , mov ax, n
+011B , 8B 1E D0 02        , mov bx, limit
+011F , 39 D8              , cmp ax, bx
+0121 , 7D 03 E9 06 00     , jl yes0
+0126 , B8 00 00           , mov ax, 0
+0129 , E9 03 00           , jmp done0
+012C , B8 01 00           , mov ax, 1
+012F , A3 DC 02           , mov t0, ax
+0132 , 3D 00 00           , cmp ax, 0
+0135 , 75 03 E9 1E 01     , je L1
+013A , B8 02 00           , mov ax, 2
+013D , A3 D8 02           , mov d, ax
+0140 , B8 01 00           , mov ax, 1
+0143 , A3 DA 02           , mov prime, ax
+0146 , A1 D8 02           , mov ax, d
+0149 , 8B 1E D8 02        , mov bx, d
+014D , F7 EB              , imul bx
+014F , A3 DE 02           , mov t1, ax
+0152 , 8B 1E D2 02        , mov bx, n
+0156 , 39 D8              , cmp ax, bx
+0158 , 7F 03 E9 06 00     , jle yes1
+015D , B8 00 00           , mov ax, 0
+0160 , E9 03 00           , jmp done1
+0163 , B8 01 00           , mov ax, 1
+0166 , A3 E0 02           , mov t2, ax
+0169 , 3D 00 00           , cmp ax, 0
+016C , 75 03 E9 46 00     , je L3
+0171 , A1 D2 02           , mov ax, n
+0174 , 99                 , cwd
+0175 , 8B 1E D8 02        , mov bx, d
+0179 , F7 FB              , idiv bx
+017B , 89 16 E2 02        , mov t3, dx
+017F , A1 E2 02           , mov ax, t3
+0182 , BB 00 00           , mov bx, 0
+0185 , 39 D8              , cmp ax, bx
+0187 , 75 03 E9 06 00     , je yes2
+018C , B8 00 00           , mov ax, 0
+018F , E9 03 00           , jmp done2
+0192 , B8 01 00           , mov ax, 1
+0195 , A3 E4 02           , mov t4, ax
+0198 , 3D 00 00           , cmp ax, 0
+019B , 75 03 E9 09 00     , je L4
+01A0 , B8 00 00           , mov ax, 0
+01A3 , A3 DA 02           , mov prime, ax
+01A6 , E9 0E 00           , jmp L3
+01A9 , A1 D8 02           , mov ax, d
+01AC , BB 01 00           , mov bx, 1
+01AF , 01 D8              , add ax, bx
+01B1 , A3 D8 02           , mov d, ax
+01B4 , E9 8F FF           , jmp L2
+01B7 , B8 00 00           , mov ax, 0
+01BA , A3 E6 02           , mov t6, ax
+01BD , A1 DA 02           , mov ax, prime
+01C0 , BB 01 00           , mov bx, 1
+01C3 , 39 D8              , cmp ax, bx
+01C5 , 75 03 E9 06 00     , je yes3
+01CA , B8 00 00           , mov ax, 0
+01CD , E9 03 00           , jmp done3
+01D0 , B8 01 00           , mov ax, 1
+01D3 , A3 E8 02           , mov t7, ax
+01D6 , 3D 00 00           , cmp ax, 0
+01D9 , 75 03 E9 3B 00     , je L5
+01DE , A1 D2 02           , mov ax, n
+01E1 , BB 01 00           , mov bx, 1
+01E4 , 39 D8              , cmp ax, bx
+01E6 , 75 03 E9 06 00     , je yes4
+01EB , B8 00 00           , mov ax, 0
+01EE , E9 03 00           , jmp done4
+01F1 , B8 01 00           , mov ax, 1
+01F4 , A3 EA 02           , mov t9, ax
+01F7 , 3D 00 00           , cmp ax, 0
+01FA , 75 03 E9 06 00     , je yes5
+01FF , B8 00 00           , mov ax, 0
+0202 , E9 03 00           , jmp done5
+0205 , B8 01 00           , mov ax, 1
+0208 , A3 EC 02           , mov t8, ax
+020B , 3D 00 00           , cmp ax, 0
+020E , 75 03 E9 06 00     , je L5
+0213 , B8 01 00           , mov ax, 1
+0216 , A3 E6 02           , mov t6, ax
+0219 , A1 E6 02           , mov ax, t6
+021C , 3D 00 00           , cmp ax, 0
+021F , 75 03 E9 26 00     , je L6
+0224 , A1 D2 02           , mov ax, n
+0227 , E8 5C 00           , call print_int
+022A , BA EE 02           , mov dx, offset msg0
+022D , E8 8E 00           , call print_str
+0230 , E8 90 00           , call print_nl
+0233 , A1 D4 02           , mov ax, count
+0236 , BB 01 00           , mov bx, 1
+0239 , 01 D8              , add ax, bx
+023B , A3 D4 02           , mov count, ax
+023E , A1 D6 02           , mov ax, total
+0241 , 8B 1E D2 02        , mov bx, n
+0245 , 01 D8              , add ax, bx
+0247 , A3 D6 02           , mov total, ax
+024A , A1 D2 02           , mov ax, n
+024D , BB 01 00           , mov bx, 1
+0250 , 01 D8              , add ax, bx
+0252 , A3 D2 02           , mov n, ax
+0255 , E9 C0 FE           , jmp L0
+0258 , BA F8 02           , mov dx, offset msg1
+025B , E8 60 00           , call print_str
+025E , A1 D0 02           , mov ax, limit
+0261 , E8 22 00           , call print_int
+0264 , BA 06 03           , mov dx, offset msg2
+0267 , E8 54 00           , call print_str
+026A , A1 D4 02           , mov ax, count
+026D , E8 16 00           , call print_int
+0270 , E8 50 00           , call print_nl
+0273 , BA 0A 03           , mov dx, offset msg3
+0276 , E8 45 00           , call print_str
+0279 , A1 D6 02           , mov ax, total
+027C , E8 07 00           , call print_int
+027F , E8 41 00           , call print_nl
+0282 , B4 4C              , mov ah, 4ch
+0284 , CD 21              , int 21h
+0286 , 53                 , push bx
+0287 , 51                 , push cx
+0288 , 52                 , push dx
+0289 , B9 00 00           , mov cx, 0
+028C , BB 0A 00           , mov bx, 10
+028F , 3D 00 00           , cmp ax, 0
+0292 , 7C 03 E9 0A 00     , jge pi_digits
+0297 , 50                 , push ax
+0298 , B2 2D              , mov dl, '-'
+029A , B4 02              , mov ah, 2
+029C , CD 21              , int 21h
+029E , 58                 , pop ax
+029F , F7 D8              , neg ax
+02A1 , BA 00 00           , mov dx, 0
+02A4 , F7 F3              , div bx
+02A6 , 52                 , push dx
+02A7 , 41                 , inc cx
+02A8 , 3D 00 00           , cmp ax, 0
+02AB , 74 03 E9 F1 FF     , jne pi_digits
+02B0 , 5A                 , pop dx
+02B1 , 80 C2 30           , add dl, '0'
+02B4 , B4 02              , mov ah, 2
+02B6 , CD 21              , int 21h
+02B8 , E2 F6              , loop pi_write
+02BA , 5A                 , pop dx
+02BB , 59                 , pop cx
+02BC , 5B                 , pop bx
+02BD , C3                 , ret
+02BE , B4 09              , mov ah, 9
+02C0 , CD 21              , int 21h
+02C2 , C3                 , ret
+02C3 , B2 0D              , mov dl, 13
+02C5 , B4 02              , mov ah, 2
+02C7 , CD 21              , int 21h
+02C9 , B2 0A              , mov dl, 10
+02CB , B4 02              , mov ah, 2
+02CD , CD 21              , int 21h
+02CF , C3                 , ret
+02D0 , 00 00              , limit      dw 0
+02D2 , 00 00              , n          dw 0
+02D4 , 00 00              , count      dw 0
+02D6 , 00 00              , total      dw 0
+02D8 , 00 00              , d          dw 0
+02DA , 00 00              , prime      dw 0
+02DC , 00 00              , t0         dw 0
+02DE , 00 00              , t1         dw 0
+02E0 , 00 00              , t2         dw 0
+02E2 , 00 00              , t3         dw 0
+02E4 , 00 00              , t4         dw 0
+02E6 , 00 00              , t6         dw 0
+02E8 , 00 00              , t7         dw 0
+02EA , 00 00              , t9         dw 0
+02EC , 00 00              , t8         dw 0
+02EE , 20 69 73 20 70 72 69 6D 65 24 , msg0       db ' is prime$'
+02F8 , 70 72 69 6D 65 73 20 62 65 6C 6F 77 20 24 , msg1       db 'primes below $'
+0306 , 20 3D 20 24        , msg2       db ' = $'
+030A , 74 68 65 69 72 20 73 75 6D 20 3D 20 24 , msg3       db 'their sum = $'
+-----------------------------------
+total bytes = 535

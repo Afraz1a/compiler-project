@@ -9,6 +9,8 @@
 #include "semantic.h"
 #include "codegen.h"
 #include "optimizer.h"
+#include "target.h"
+#include "assembler.h"
 
 static char *read_file(const char *path)
 {
@@ -65,6 +67,9 @@ int main(int argc, char **argv)
     Checker *checker;
     List *quads = new_list();
     Result *better = NULL;
+    Assembly *plain = NULL;
+    Assembly *tuned = NULL;
+    Program *program = NULL;
 
     tokens = scan(source, errors);
     write_tokens(tokens, join(join("build/", name), ".tokens"));
@@ -83,11 +88,38 @@ int main(int argc, char **argv)
         better = optimize(quads);
         write_code(better->code, join(join("build/", name), ".opt.tac"));
         write_report(better, join(join("build/", name), ".report"));
+
+        plain = make_target(quads, 0);
+        write_target(plain, join(join("build/", name), ".asm"));
+
+        tuned = make_target(better->code, 1);
+        write_target(tuned, join(join("build/", name), ".opt.asm"));
+
+        program = assemble(tuned->lines);
+        if (program->trouble != NULL) {
+            printf("assembler : %s\n", program->trouble);
+        } else {
+            write_program(program, join(join("build/", name), ".com"));
+            write_listing(program, join(join("build/", name), ".lst"));
+        }
     }
 
     printf("symbols : %d\n", checker->table->count);
     printf("instructions : %d\n", quads->count);
     printf("after optimizer : %d\n", better == NULL ? 0 : better->after);
+    printf("target lines : %d\n", plain == NULL ? 0 : plain->lines->count);
+    printf("after code gen 2 : %d (%d loads removed)\n",
+           tuned == NULL ? 0 : tuned->lines->count,
+           tuned == NULL ? 0 : tuned->removed);
+    printf("program bytes : %d\n",
+           program == NULL ? 0 : program->image->count);
+    if (tuned != NULL && tuned->skipped->count > 0) {
+        int k;
+        printf("not generated : %d real operations need the 8087\n",
+               tuned->skipped->count);
+        for (k = 0; k < tuned->skipped->count; k++)
+            printf("   %s\n", (char *)at(tuned->skipped, k));
+    }
 
     if (errors->count > 0)
         show_problems(errors, "error");

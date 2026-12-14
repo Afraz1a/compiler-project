@@ -1,0 +1,299 @@
+ADDRESS , BYTES , INSTRUCTION
+-----------------------------------
+0100 , B8 0A 00           , mov ax, 10
+0103 , A3 0D 04           , mov count, ax
+0106 , BB 00 00           , mov bx, 0
+0109 , 01 DB              , add bx, bx
+010B , B8 48 00           , mov ax, 72
+010E , 89 87 0F 04        , mov [marks + bx], ax
+0112 , BB 01 00           , mov bx, 1
+0115 , 01 DB              , add bx, bx
+0117 , B8 30 00           , mov ax, 48
+011A , 89 87 0F 04        , mov [marks + bx], ax
+011E , BB 02 00           , mov bx, 2
+0121 , 01 DB              , add bx, bx
+0123 , B8 5B 00           , mov ax, 91
+0126 , 89 87 0F 04        , mov [marks + bx], ax
+012A , BB 03 00           , mov bx, 3
+012D , 01 DB              , add bx, bx
+012F , B8 41 00           , mov ax, 65
+0132 , 89 87 0F 04        , mov [marks + bx], ax
+0136 , BB 04 00           , mov bx, 4
+0139 , 01 DB              , add bx, bx
+013B , B8 21 00           , mov ax, 33
+013E , 89 87 0F 04        , mov [marks + bx], ax
+0142 , BB 05 00           , mov bx, 5
+0145 , 01 DB              , add bx, bx
+0147 , B8 58 00           , mov ax, 88
+014A , 89 87 0F 04        , mov [marks + bx], ax
+014E , BB 06 00           , mov bx, 6
+0151 , 01 DB              , add bx, bx
+0153 , B8 39 00           , mov ax, 57
+0156 , 89 87 0F 04        , mov [marks + bx], ax
+015A , BB 07 00           , mov bx, 7
+015D , 01 DB              , add bx, bx
+015F , B8 4F 00           , mov ax, 79
+0162 , 89 87 0F 04        , mov [marks + bx], ax
+0166 , BB 08 00           , mov bx, 8
+0169 , 01 DB              , add bx, bx
+016B , B8 5F 00           , mov ax, 95
+016E , 89 87 0F 04        , mov [marks + bx], ax
+0172 , BB 09 00           , mov bx, 9
+0175 , 01 DB              , add bx, bx
+0177 , B8 3D 00           , mov ax, 61
+017A , 89 87 0F 04        , mov [marks + bx], ax
+017E , B8 FF 7F           , mov ax, 32767
+0181 , A3 23 04           , mov lowest, ax
+0184 , B8 00 80           , mov ax, -32768
+0187 , A3 25 04           , mov highest, ax
+018A , B8 00 00           , mov ax, 0
+018D , A3 27 04           , mov sum, ax
+0190 , B8 00 00           , mov ax, 0
+0193 , A3 29 04           , mov passed, ax
+0196 , B8 00 00           , mov ax, 0
+0199 , A3 2B 04           , mov k, ax
+019C , A1 2B 04           , mov ax, k
+019F , 8B 1E 0D 04        , mov bx, count
+01A3 , 39 D8              , cmp ax, bx
+01A5 , 7D 03 E9 06 00     , jl yes0
+01AA , B8 00 00           , mov ax, 0
+01AD , E9 03 00           , jmp done0
+01B0 , B8 01 00           , mov ax, 1
+01B3 , A3 31 04           , mov t1, ax
+01B6 , 3D 00 00           , cmp ax, 0
+01B9 , 75 03 E9 CF 00     , je L1
+01BE , 8B 1E 2B 04        , mov bx, k
+01C2 , 01 DB              , add bx, bx
+01C4 , 8B 87 0F 04        , mov ax, [marks + bx]
+01C8 , A3 33 04           , mov t2, ax
+01CB , 8B 1E 23 04        , mov bx, lowest
+01CF , 39 D8              , cmp ax, bx
+01D1 , 7D 03 E9 06 00     , jl yes1
+01D6 , B8 00 00           , mov ax, 0
+01D9 , E9 03 00           , jmp done1
+01DC , B8 01 00           , mov ax, 1
+01DF , A3 35 04           , mov t3, ax
+01E2 , 3D 00 00           , cmp ax, 0
+01E5 , 75 03 E9 0D 00     , je L2
+01EA , 8B 1E 2B 04        , mov bx, k
+01EE , 01 DB              , add bx, bx
+01F0 , 8B 87 0F 04        , mov ax, [marks + bx]
+01F4 , A3 23 04           , mov lowest, ax
+01F7 , 8B 1E 2B 04        , mov bx, k
+01FB , 01 DB              , add bx, bx
+01FD , 8B 87 0F 04        , mov ax, [marks + bx]
+0201 , A3 37 04           , mov t5, ax
+0204 , 8B 1E 25 04        , mov bx, highest
+0208 , 39 D8              , cmp ax, bx
+020A , 7E 03 E9 06 00     , jg yes2
+020F , B8 00 00           , mov ax, 0
+0212 , E9 03 00           , jmp done2
+0215 , B8 01 00           , mov ax, 1
+0218 , A3 39 04           , mov t6, ax
+021B , 3D 00 00           , cmp ax, 0
+021E , 75 03 E9 0D 00     , je L3
+0223 , 8B 1E 2B 04        , mov bx, k
+0227 , 01 DB              , add bx, bx
+0229 , 8B 87 0F 04        , mov ax, [marks + bx]
+022D , A3 25 04           , mov highest, ax
+0230 , 8B 1E 2B 04        , mov bx, k
+0234 , 01 DB              , add bx, bx
+0236 , 8B 87 0F 04        , mov ax, [marks + bx]
+023A , A3 3B 04           , mov t8, ax
+023D , A1 27 04           , mov ax, sum
+0240 , 8B 1E 3B 04        , mov bx, t8
+0244 , 01 D8              , add ax, bx
+0246 , A3 27 04           , mov sum, ax
+0249 , 8B 1E 2B 04        , mov bx, k
+024D , 01 DB              , add bx, bx
+024F , 8B 87 0F 04        , mov ax, [marks + bx]
+0253 , A3 3D 04           , mov t10, ax
+0256 , BB 32 00           , mov bx, 50
+0259 , 39 D8              , cmp ax, bx
+025B , 7C 03 E9 06 00     , jge yes3
+0260 , B8 00 00           , mov ax, 0
+0263 , E9 03 00           , jmp done3
+0266 , B8 01 00           , mov ax, 1
+0269 , A3 3F 04           , mov t11, ax
+026C , 3D 00 00           , cmp ax, 0
+026F , 75 03 E9 0B 00     , je L4
+0274 , A1 29 04           , mov ax, passed
+0277 , BB 01 00           , mov bx, 1
+027A , 01 D8              , add ax, bx
+027C , A3 29 04           , mov passed, ax
+027F , A1 2B 04           , mov ax, k
+0282 , BB 01 00           , mov bx, 1
+0285 , 01 D8              , add ax, bx
+0287 , A3 2B 04           , mov k, ax
+028A , E9 0F FF           , jmp L0
+028D , A1 27 04           , mov ax, sum
+0290 , 99                 , cwd
+0291 , 8B 1E 0D 04        , mov bx, count
+0295 , F7 FB              , idiv bx
+0297 , A3 41 04           , mov t14, ax
+029A , A3 2D 04           , mov mean, ax
+029D , B8 46 00           , mov ax, 'F'
+02A0 , A3 2F 04           , mov grade, ax
+02A3 , A1 41 04           , mov ax, t14
+02A6 , BB 50 00           , mov bx, 80
+02A9 , 39 D8              , cmp ax, bx
+02AB , 7C 03 E9 06 00     , jge yes4
+02B0 , B8 00 00           , mov ax, 0
+02B3 , E9 03 00           , jmp done4
+02B6 , B8 01 00           , mov ax, 1
+02B9 , A3 43 04           , mov t15, ax
+02BC , 3D 00 00           , cmp ax, 0
+02BF , 75 03 E9 09 00     , je L5
+02C4 , B8 41 00           , mov ax, 'A'
+02C7 , A3 2F 04           , mov grade, ax
+02CA , E9 89 00           , jmp L6
+02CD , A1 2D 04           , mov ax, mean
+02D0 , BB 46 00           , mov bx, 70
+02D3 , 39 D8              , cmp ax, bx
+02D5 , 7C 03 E9 06 00     , jge yes5
+02DA , B8 00 00           , mov ax, 0
+02DD , E9 03 00           , jmp done5
+02E0 , B8 01 00           , mov ax, 1
+02E3 , A3 45 04           , mov t16, ax
+02E6 , 3D 00 00           , cmp ax, 0
+02E9 , 75 03 E9 09 00     , je L7
+02EE , B8 42 00           , mov ax, 'B'
+02F1 , A3 2F 04           , mov grade, ax
+02F4 , E9 5F 00           , jmp L8
+02F7 , B8 01 00           , mov ax, 1
+02FA , A3 47 04           , mov t17, ax
+02FD , A1 2D 04           , mov ax, mean
+0300 , BB 3C 00           , mov bx, 60
+0303 , 39 D8              , cmp ax, bx
+0305 , 7C 03 E9 06 00     , jge yes6
+030A , B8 00 00           , mov ax, 0
+030D , E9 03 00           , jmp done6
+0310 , B8 01 00           , mov ax, 1
+0313 , A3 49 04           , mov t18, ax
+0316 , 3D 00 00           , cmp ax, 0
+0319 , 74 03 E9 27 00     , jne L9
+031E , A1 2D 04           , mov ax, mean
+0321 , BB 37 00           , mov bx, 55
+0324 , 39 D8              , cmp ax, bx
+0326 , 7C 03 E9 06 00     , jge yes7
+032B , B8 00 00           , mov ax, 0
+032E , E9 03 00           , jmp done7
+0331 , B8 01 00           , mov ax, 1
+0334 , A3 4B 04           , mov t19, ax
+0337 , 3D 00 00           , cmp ax, 0
+033A , 74 03 E9 06 00     , jne L9
+033F , B8 00 00           , mov ax, 0
+0342 , A3 47 04           , mov t17, ax
+0345 , A1 47 04           , mov ax, t17
+0348 , 3D 00 00           , cmp ax, 0
+034B , 75 03 E9 06 00     , je L10
+0350 , B8 43 00           , mov ax, 'C'
+0353 , A3 2F 04           , mov grade, ax
+0356 , BA 4D 04           , mov dx, offset msg0
+0359 , E8 9F 00           , call print_str
+035C , A1 23 04           , mov ax, lowest
+035F , E8 61 00           , call print_int
+0362 , E8 9B 00           , call print_nl
+0365 , BA 57 04           , mov dx, offset msg1
+0368 , E8 90 00           , call print_str
+036B , A1 25 04           , mov ax, highest
+036E , E8 52 00           , call print_int
+0371 , E8 8C 00           , call print_nl
+0374 , BA 62 04           , mov dx, offset msg2
+0377 , E8 81 00           , call print_str
+037A , A1 27 04           , mov ax, sum
+037D , E8 43 00           , call print_int
+0380 , E8 7D 00           , call print_nl
+0383 , BA 69 04           , mov dx, offset msg3
+0386 , E8 72 00           , call print_str
+0389 , A1 2D 04           , mov ax, mean
+038C , E8 34 00           , call print_int
+038F , E8 6E 00           , call print_nl
+0392 , BA 71 04           , mov dx, offset msg4
+0395 , E8 63 00           , call print_str
+0398 , A1 29 04           , mov ax, passed
+039B , E8 25 00           , call print_int
+039E , BA 7B 04           , mov dx, offset msg5
+03A1 , E8 57 00           , call print_str
+03A4 , A1 0D 04           , mov ax, count
+03A7 , E8 19 00           , call print_int
+03AA , E8 53 00           , call print_nl
+03AD , BA 80 04           , mov dx, offset msg6
+03B0 , E8 48 00           , call print_str
+03B3 , A1 2F 04           , mov ax, grade
+03B6 , 88 C2              , mov dl, al
+03B8 , B4 02              , mov ah, 2
+03BA , CD 21              , int 21h
+03BC , E8 41 00           , call print_nl
+03BF , B4 4C              , mov ah, 4ch
+03C1 , CD 21              , int 21h
+03C3 , 53                 , push bx
+03C4 , 51                 , push cx
+03C5 , 52                 , push dx
+03C6 , B9 00 00           , mov cx, 0
+03C9 , BB 0A 00           , mov bx, 10
+03CC , 3D 00 00           , cmp ax, 0
+03CF , 7C 03 E9 0A 00     , jge pi_digits
+03D4 , 50                 , push ax
+03D5 , B2 2D              , mov dl, '-'
+03D7 , B4 02              , mov ah, 2
+03D9 , CD 21              , int 21h
+03DB , 58                 , pop ax
+03DC , F7 D8              , neg ax
+03DE , BA 00 00           , mov dx, 0
+03E1 , F7 F3              , div bx
+03E3 , 52                 , push dx
+03E4 , 41                 , inc cx
+03E5 , 3D 00 00           , cmp ax, 0
+03E8 , 74 03 E9 F1 FF     , jne pi_digits
+03ED , 5A                 , pop dx
+03EE , 80 C2 30           , add dl, '0'
+03F1 , B4 02              , mov ah, 2
+03F3 , CD 21              , int 21h
+03F5 , E2 F6              , loop pi_write
+03F7 , 5A                 , pop dx
+03F8 , 59                 , pop cx
+03F9 , 5B                 , pop bx
+03FA , C3                 , ret
+03FB , B4 09              , mov ah, 9
+03FD , CD 21              , int 21h
+03FF , C3                 , ret
+0400 , B2 0D              , mov dl, 13
+0402 , B4 02              , mov ah, 2
+0404 , CD 21              , int 21h
+0406 , B2 0A              , mov dl, 10
+0408 , B4 02              , mov ah, 2
+040A , CD 21              , int 21h
+040C , C3                 , ret
+040D , 00 00              , count      dw 0
+040F , 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 , marks      dw 10 dup(0)
+0423 , 00 00              , lowest     dw 0
+0425 , 00 00              , highest    dw 0
+0427 , 00 00              , sum        dw 0
+0429 , 00 00              , passed     dw 0
+042B , 00 00              , k          dw 0
+042D , 00 00              , mean       dw 0
+042F , 00 00              , grade      dw 0
+0431 , 00 00              , t1         dw 0
+0433 , 00 00              , t2         dw 0
+0435 , 00 00              , t3         dw 0
+0437 , 00 00              , t5         dw 0
+0439 , 00 00              , t6         dw 0
+043B , 00 00              , t8         dw 0
+043D , 00 00              , t10        dw 0
+043F , 00 00              , t11        dw 0
+0441 , 00 00              , t14        dw 0
+0443 , 00 00              , t15        dw 0
+0445 , 00 00              , t16        dw 0
+0447 , 00 00              , t17        dw 0
+0449 , 00 00              , t18        dw 0
+044B , 00 00              , t19        dw 0
+044D , 6C 6F 77 65 73 74 20 3D 20 24 , msg0       db 'lowest = $'
+0457 , 68 69 67 68 65 73 74 20 3D 20 24 , msg1       db 'highest = $'
+0462 , 73 75 6D 20 3D 20 24 , msg2       db 'sum = $'
+0469 , 6D 65 61 6E 20 3D 20 24 , msg3       db 'mean = $'
+0471 , 70 61 73 73 65 64 20 3D 20 24 , msg4       db 'passed = $'
+047B , 20 6F 66 20 24     , msg5       db ' of $'
+0480 , 67 72 61 64 65 20 3D 20 24 , msg6       db 'grade = $'
+-----------------------------------
+total bytes = 905
