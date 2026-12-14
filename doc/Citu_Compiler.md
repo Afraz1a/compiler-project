@@ -431,8 +431,8 @@ line after the source text is gone.
 **Token list.** A plain list of tokens ending with `EOF`. A list and not
 a stream, so the parser is only an index into it.
 
-**Keyword table.** A dictionary from the word to its token name, used to
-turn an identifier into a keyword.
+**Keyword table.** An array of pairs, the word and its token name. Every
+identifier is looked up in it and becomes a keyword if it is found.
 
 **Tree node.** One object per node, holding its kind, its line, its type,
 the symbol it refers to, and its children under their own names such as
@@ -447,11 +447,11 @@ search.citu is 62 nodes.
 The type and the symbol start empty and are filled in by the semantic
 part, so the code generator does not have to look anything up.
 
-**Scope stack.** A list of dictionaries. Entering a `shuro ... khatam`
-block pushes an empty dictionary and leaving it pops one. A lookup walks
-the list from the back, so an inner declaration hides an outer one of the
-same name. A declaration only looks in the last dictionary, so declaring
-the same name twice in one block is an error but shadowing is allowed.
+**Scope stack.** A list of lists. Entering a `shuro ... khatam` block
+pushes an empty list and leaving it pops one. A lookup walks the stack
+from the back, so an inner declaration hides an outer one of the same
+name. A declaration only looks in the last list, so declaring the same
+name twice in one block is an error but shadowing is allowed.
 
 **Symbol table.** A list of every symbol that was ever declared. Popping
 a scope hides it from lookup but does not remove it from this list, which
@@ -487,7 +487,7 @@ inside. `jabtak` pushes its exit label before the body and pops it after,
 so `nikal` is a `goto` to the last one. It is also how the compiler knows
 that a `nikal` outside any loop has nowhere to jump.
 
-**Error list.** One list of line, column, part and message, filled by all
+**Error list.** One list of line, part and message, filled by all
 the parts, so one run reports every problem instead of only the first.
 The semantic part keeps a second list of the same shape for warnings.
 A warning says the program is suspicious but still legal, such as reading
