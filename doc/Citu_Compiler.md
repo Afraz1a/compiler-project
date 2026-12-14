@@ -5,24 +5,32 @@ Student ID: BSCS23029
 Repository: https://github.com/Afraz1a/compiler-project
 
 Citu is a small language whose keywords are Urdu words. The compiler is
-written in Python and is run like this:
+written in C. Build it and run it like this:
 
 ```
-python cituc.py examples/search.citu
+make
 ```
+
+```
+cituc examples/search.citu
+```
+
+The same compiler was first written in Python, and that version is kept
+in the `python` folder. The two produce byte for byte the same files, so
+either can be used to check the other.
 
 It has seven parts, and each part writes its result into the build
 folder.
 
 | File | Part | Writes |
 |---|---|---|
-| `citu/lexer.py` | lexical analysis | `name.tokens` |
-| `citu/parser.py` | syntax analysis | `name.tree` |
-| `citu/semantic.py` | semantic analysis | `name.symbols` |
-| `citu/codegen.py` | intermediate code | `name.tac` |
-| `citu/optimizer.py` | optimisation | `name.opt.tac`, `name.report` |
-| `citu/target.py` | target code | `name.asm`, `name.opt.asm` |
-| `citu/assembler.py` | machine code | `name.com`, `name.lst` |
+| `src/lexer.c` | lexical analysis | `name.tokens` |
+| `src/parser.c` | syntax analysis | `name.tree` |
+| `src/semantic.c` | semantic analysis | `name.symbols` |
+| `src/codegen.c` | intermediate code | `name.tac` |
+| `src/optimizer.c` | optimisation | `name.opt.tac`, `name.report` |
+| `src/target.c` | target code | `name.asm`, `name.opt.asm` |
+| `src/assembler.c` | machine code | `name.com`, `name.lst` |
 
 The keywords are:
 
@@ -195,10 +203,10 @@ The lowest is 33, the highest is 95, the sum is 689, the mean is 68,
 
 ### 2.1 Lexical rules
 
-There is one regular expression for each kind of token. They are joined
-into one big expression and matched at the current position. Python
-returns the first one that matches, so the order below is the order in
-the code.
+C has no regular expressions, so the scanner reads the source one
+character at a time and decides from the first character what is
+coming. The patterns below say what each kind of token looks like, and
+the scanner follows them in this order.
 
 | Token | Regular expression |
 |---|---|
@@ -393,20 +401,22 @@ the table would make, with one token of lookahead and no backtracking.
 
 | Structure | Where | Shape |
 |---|---|---|
-| token | `lexer.py` | object with 5 fields |
-| token list | `lexer.py` | list of tokens |
-| keyword table | `lexer.py` | dictionary |
-| tree node | `parser.py` | object with named children |
-| scope stack | `semantic.py` | list of dictionaries |
-| symbol table | `semantic.py` | list of symbols |
-| quadruple list | `codegen.py` | list of four strings each |
-| basic blocks | `optimizer.py` | list of start and end pairs |
-| known values | `optimizer.py` | dictionary, name to value |
-| target lines | `target.py` | list of assembly lines |
-| register tracker | `target.py` | dictionary, register to value |
-| name table | `assembler.py` | dictionary, label to address |
-| program image | `assembler.py` | list of bytes |
-| error list | `cituc.py` | list of four values each |
+| arena | `util.c` | a chain of large blocks |
+| growing list | `util.c` | array of pointers that doubles |
+| text builder | `util.c` | character array that doubles |
+| byte buffer | `util.c` | byte array that doubles |
+| token | `lexer.c` | struct of six fields |
+| token list | `lexer.c` | list of `Token` |
+| keyword table | `lexer.c` | array of word and name pairs |
+| tree node | `parser.c` | one struct holding every field |
+| scope stack | `semantic.c` | list of lists of `Symbol` |
+| symbol table | `semantic.c` | list of `Symbol` |
+| quadruple | `codegen.c` | struct of four strings |
+| known values | `optimizer.c` | two lists side by side |
+| register tracker | `target.c` | two strings, one per register |
+| name table | `assembler.c` | list of names, list of addresses |
+| program image | `assembler.c` | byte buffer |
+| error list | `report.c` | list of `Problem` |
 
 **Token.** One object per token, holding the token name, the exact text,
 the value behind a literal, and the line and column. The line and column
@@ -760,14 +770,18 @@ Shared with umarsuleman@gmail.com and mscs24052@itu.edu.pk.
 
 ```
 compiler-project/
-    cituc.py
-    citu/lexer.py
-    citu/parser.py
-    citu/semantic.py
-    citu/codegen.py
-    citu/optimizer.py
-    citu/target.py
-    citu/assembler.py
+    Makefile
+    src/main.c
+    src/util.c
+    src/report.c
+    src/lexer.c
+    src/parser.c
+    src/semantic.c
+    src/codegen.c
+    src/optimizer.c
+    src/target.c
+    src/assembler.c
+    python/                the same compiler written in Python
     examples/search.citu
     examples/primes.citu
     examples/average.citu
